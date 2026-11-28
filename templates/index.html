@@ -1,0 +1,2197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050b14">
+<title>INVEST BOT</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#050b14;--bg2:#081320;--card:#0c1a2b;--card2:#0f2237;
+  --text:#f5f8fc;--muted:#7f95ad;
+  --gold:#e5b93a;--gold2:#f7d569;
+  --green:#10b981;--green2:#34d399;
+  --blue:#3b82f6;--blue2:#60a5fa;
+  --danger:#ef4444;--warn:#f59e0b;
+  --border:rgba(255,255,255,.07);--border2:rgba(255,255,255,.12);
+  --shadow:0 18px 40px rgba(0,0,0,.35);
+  --glow-green:0 0 30px rgba(16,185,129,.35);
+  --glow-blue:0 0 30px rgba(59,130,246,.35);
+  --glow-gold:0 0 30px rgba(229,185,58,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);
+  font-family:'Segoe UI',Tahoma,Arial,sans-serif;min-height:100%;overflow-x:hidden;}
+body{padding-bottom:96px;
+  background:radial-gradient(circle at 100% 0%,rgba(59,130,246,.08),transparent 40%),
+    radial-gradient(circle at 0% 100%,rgba(16,185,129,.06),transparent 40%),var(--bg);}
+body::before{content:'';position:fixed;top:-50%;left:-50%;width:200%;height:200%;
+  background:radial-gradient(circle,rgba(229,185,58,.04) 0%,transparent 60%);
+  animation:bgFloat 20s linear infinite;pointer-events:none;z-index:0;}
+@keyframes bgFloat{0%{transform:rotate(0deg);}100%{transform:rotate(360deg);}}
+.app{width:100%;max-width:900px;margin:auto;position:relative;z-index:1;}
+
+.topbar{position:sticky;top:0;z-index:100;
+  background:linear-gradient(180deg,rgba(5,11,20,.98),rgba(5,11,20,.85));
+  backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 14px 12px;}
+.topbar::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.5;}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.brand-main{display:flex;align-items:center;gap:11px;}
+.brand-right{display:flex;align-items:center;gap:8px;}
+.logo{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#0f2237,#081320);border:1px solid rgba(229,185,58,.35);
+  font-size:24px;box-shadow:0 0 20px rgba(229,185,58,.2);}
+.brand-title{font-size:19px;font-weight:900;letter-spacing:.5px;
+  background:linear-gradient(135deg,#fff,var(--gold2),#fff);background-size:200% auto;
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.brand-sub{color:var(--muted);font-size:11px;margin-top:3px;display:flex;align-items:center;gap:5px;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green2);
+  box-shadow:0 0 8px var(--green2);animation:livePulse 1.5s ease-in-out infinite;}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.4;transform:scale(1.3);}}
+.admin-tag{display:none;padding:6px 11px;border-radius:999px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;
+  font-size:11px;font-weight:900;box-shadow:var(--glow-gold);}
+.lang-btn{background:linear-gradient(135deg,rgba(59,130,246,.25),rgba(59,130,246,.08));
+  border:1px solid rgba(96,165,250,.45);color:#fff;padding:7px 12px;border-radius:10px;
+  font-size:11px;font-weight:900;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  white-space:nowrap;font-family:inherit;transition:.2s;}
+.lang-btn:active{transform:scale(.96);}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+.badge{padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid var(--border);color:var(--muted);font-size:10px;font-weight:600;
+  display:inline-flex;align-items:center;gap:4px;}
+.badge.gold{color:var(--gold);border-color:rgba(229,185,58,.3);background:rgba(229,185,58,.06);}
+.badge.green{color:var(--green2);border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.06);}
+.badge.blue{color:var(--blue2);border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.06);}
+
+.container{padding:14px;}
+.page{display:none;}
+.page.active{display:block;animation:fadeUp .35s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.card{background:linear-gradient(145deg,rgba(15,34,55,.9),rgba(8,19,32,.9));
+  border:1px solid var(--border);border-radius:18px;padding:15px;margin-bottom:12px;
+  box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.card h3{margin:0 0 12px;font-size:15px;display:flex;align-items:center;gap:8px;}
+.card h4{margin:0 0 8px;font-size:14px;}
+.muted{color:var(--muted);}
+.center{text-align:center;}
+
+.btn{width:100%;border:0;border-radius:13px;padding:13px 15px;color:#fff;
+  background:linear-gradient(135deg,#1e5bc9,#3b82f6);font-weight:800;font-size:14px;
+  margin-top:10px;position:relative;overflow:hidden;font-family:inherit;cursor:pointer;
+  transition:transform .2s,box-shadow .3s;box-shadow:0 8px 20px rgba(59,130,246,.25);}
+.btn:hover{transform:translateY(-1px);}
+.btn:active{transform:scale(.98);}
+.btn.secondary{background:rgba(255,255,255,.06);border:1px solid var(--border2);box-shadow:none;}
+.btn.success{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 8px 20px rgba(16,185,129,.25);}
+.btn.danger{background:linear-gradient(135deg,#b91c1c,#ef4444);box-shadow:0 8px 20px rgba(239,68,68,.25);}
+.btn.gold{background:linear-gradient(135deg,#b88d1e,var(--gold));color:#111;font-weight:900;
+  box-shadow:0 8px 20px rgba(229,185,58,.25);}
+.btn.small{padding:9px 13px;font-size:12px;width:auto;display:inline-block;margin:0 4px 4px 0;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+
+input,textarea,select{width:100%;border:1px solid var(--border);border-radius:12px;
+  background:#06101c;color:var(--text);padding:12px 14px;outline:none;margin:7px 0 11px;
+  font-size:14px;font-family:inherit;}
+input:focus,textarea:focus,select:focus{border-color:rgba(59,130,246,.6);
+  box-shadow:0 0 0 3px rgba(59,130,246,.15);background:#08131f;}
+textarea{min-height:100px;resize:vertical;}
+label{display:block;font-size:12px;color:#c9d5e1;margin-top:8px;font-weight:600;}
+
+.wallet{padding:20px;border-radius:20px;margin-bottom:14px;position:relative;overflow:hidden;}
+.wallet.clickable{cursor:pointer;transition:transform .2s,box-shadow .3s;}
+.wallet.clickable:active{transform:scale(.985);}
+.wallet.clickable:hover{box-shadow:0 20px 50px rgba(16,185,129,.35);}
+.wallet-income{background:linear-gradient(145deg,rgba(16,185,129,.25),rgba(16,185,129,.05) 60%,rgba(6,78,59,.15));
+  border:1.5px solid rgba(16,185,129,.35);box-shadow:0 15px 40px rgba(16,185,129,.2);}
+.wallet-invest{background:linear-gradient(145deg,rgba(59,130,246,.22),rgba(59,130,246,.04) 60%,rgba(30,64,175,.15));
+  border:1.5px solid rgba(59,130,246,.35);box-shadow:0 15px 40px rgba(59,130,246,.2);}
+.wallet-invest.empty{background:rgba(127,149,173,.05);border:1.5px dashed rgba(127,149,173,.35);box-shadow:none;}
+.wallet-invest.empty .wallet-value .num{color:var(--muted);}
+.wallet-header{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.wallet-icon{font-size:26px;}
+.wallet-label{font-size:12px;font-weight:700;color:rgba(255,255,255,.92);}
+.wallet-value{font-size:34px;font-weight:900;margin-top:8px;
+  display:flex;align-items:baseline;gap:6px;text-shadow:0 3px 12px rgba(0,0,0,.4);}
+.wallet-value .currency{font-size:14px;font-weight:700;opacity:.85;}
+.wallet-status{margin-top:8px;font-size:11px;display:inline-flex;align-items:center;gap:6px;
+  padding:5px 11px;border-radius:999px;font-weight:700;}
+.status-ready{background:rgba(52,211,153,.18);color:#6ee7b7;border:1px solid rgba(52,211,153,.4);}
+.status-waiting{background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.35);}
+.wallet-tap-hint{margin-top:10px;font-size:10.5px;color:rgba(255,255,255,.65);
+  display:flex;align-items:center;gap:5px;position:relative;z-index:1;}
+
+.progress-wrap{margin-top:14px;}
+.progress-bar{height:8px;background:rgba(0,0,0,.3);border-radius:999px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:999px;
+  background:linear-gradient(90deg,var(--blue2),#a78bfa);transition:width 1s ease;}
+.progress-info{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:rgba(255,255,255,.85);}
+.progress-info b{display:inline-block;min-width:24px;text-align:center;padding:2px 6px;
+  border-radius:6px;background:rgba(0,0,0,.25);}
+
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
+.stat{background:linear-gradient(145deg,rgba(15,34,55,.6),rgba(8,19,32,.6));
+  border:1px solid var(--border);border-radius:14px;padding:13px 11px;}
+.stat .label{color:var(--muted);font-size:10px;font-weight:600;}
+.stat .value{font-size:18px;font-weight:900;margin-top:5px;
+  background:linear-gradient(135deg,#fff,#cbd5e1);-webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;background-clip:text;}
+
+.level-row{padding:13px;border-radius:12px;background:rgba(255,255,255,.02);
+  border:1px solid var(--border);margin-bottom:8px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px;}
+.level-row.is-active{background:linear-gradient(135deg,rgba(16,185,129,.12),rgba(16,185,129,.03));
+  border:1.5px solid rgba(16,185,129,.5);}
+.level-name{font-weight:800;font-size:13.5px;}
+.level-info{color:var(--muted);font-size:11px;margin-top:4px;}
+.level-min-wd{text-align:left;padding-right:4px;}
+.level-min-wd-label{font-size:10px;color:var(--muted);display:block;margin-bottom:2px;}
+.level-min-wd-value{font-weight:900;color:var(--gold);font-size:14px;display:flex;align-items:baseline;gap:3px;}
+.level-min-wd-value .cur{font-size:9px;opacity:.8;}
+.active-level-badge{display:inline-flex;align-items:center;gap:4px;margin-top:6px;
+  padding:3px 10px;border-radius:999px;background:linear-gradient(135deg,var(--green),var(--green2));
+  color:#fff;font-size:10px;font-weight:900;}
+
+.list-item{border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px;
+  background:rgba(255,255,255,.02);}
+
+.channel-card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(59,130,246,.02));
+  border:1px solid rgba(59,130,246,.25);margin-bottom:10px;}
+.channel-icon{width:44px;height:44px;flex-shrink:0;border-radius:12px;
+  background:linear-gradient(135deg,#1e5bc9,#3b82f6);display:flex;align-items:center;
+  justify-content:center;font-size:22px;}
+.channel-info{flex:1;min-width:0;}
+.channel-title{font-weight:800;font-size:13.5px;color:#fff;display:flex;align-items:center;gap:6px;}
+.channel-meta{font-size:10.5px;color:var(--muted);margin-top:4px;word-break:break-all;}
+.channel-actions{display:flex;flex-direction:column;gap:6px;}
+.channel-btn-sm{border:0;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:800;cursor:pointer;}
+.channel-btn-sm.copy{background:rgba(59,130,246,.15);color:var(--blue2);}
+.channel-btn-sm.del{background:rgba(239,68,68,.15);color:#fca5a5;}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:200;
+  background:linear-gradient(180deg,rgba(5,11,20,.85),rgba(5,11,20,.98));
+  backdrop-filter:blur(24px);border-top:1px solid rgba(255,255,255,.08);
+  padding:8px 6px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -15px 40px rgba(0,0,0,.5);}
+.nav-inner{max-width:900px;margin:auto;display:flex;gap:2px;}
+.nav-btn{flex:1;border:0;background:transparent;color:var(--muted);border-radius:14px;
+  padding:9px 2px 8px;font-size:10px;min-width:0;position:relative;display:flex;
+  flex-direction:column;align-items:center;font-family:inherit;cursor:pointer;}
+.nav-btn .ico{font-size:20px;margin-bottom:3px;display:inline-block;filter:grayscale(.3) opacity(.7);}
+.nav-btn .lbl{font-size:9.5px;font-weight:700;opacity:.75;}
+.nav-btn.active{color:#fff;background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(59,130,246,.06));}
+.nav-btn.active .ico{filter:grayscale(0) opacity(1) drop-shadow(0 0 10px rgba(96,165,250,.8));transform:scale(1.2);}
+.nav-btn.active .lbl{opacity:1;color:#fff;font-weight:800;}
+.nav-btn.admin{display:none;color:var(--gold);}
+.nav-btn.admin.active{background:linear-gradient(135deg,rgba(229,185,58,.25),rgba(229,185,58,.06));}
+
+.toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(20px);
+  z-index:500;max-width:90%;background:linear-gradient(135deg,#102337,#0a1b2e);
+  border:1px solid var(--border2);border-radius:14px;padding:13px 18px;font-size:13px;
+  font-weight:600;display:none;opacity:0;transition:opacity .3s,transform .3s;}
+.toast.show{display:block;opacity:1;transform:translateX(-50%) translateY(0);}
+
+.loading{min-height:70vh;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;color:var(--muted);font-size:14px;gap:16px;}
+.loading-spinner{width:50px;height:50px;position:relative;}
+.loading-spinner::before,.loading-spinner::after{content:'';position:absolute;inset:0;
+  border-radius:50%;border:3px solid transparent;}
+.loading-spinner::before{border-top-color:var(--gold);border-right-color:var(--blue2);
+  animation:spin 1s linear infinite;}
+.loading-spinner::after{inset:8px;border-bottom-color:var(--green2);animation:spin 1.5s linear infinite reverse;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.row{display:flex;gap:8px;}
+.row>*{flex:1;}
+.admin-section{border-top:1px solid var(--border);padding-top:14px;margin-top:14px;}
+.network-warning{border:1px solid rgba(245,158,11,.25);
+  background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(245,158,11,.02));
+  border-radius:13px;padding:13px;}
+.network-warning .title{color:#fcd34d;font-weight:900;font-size:13px;margin-bottom:5px;}
+.network-warning .body{color:#cbd5e1;font-size:11.5px;line-height:1.75;}
+
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
+  z-index:600;display:none;align-items:center;justify-content:center;padding:15px;}
+.modal.show{display:flex;}
+.modal-box{width:100%;max-width:520px;background:linear-gradient(145deg,#0c1b2b,#081320);
+  border:1px solid var(--border2);border-radius:20px;padding:18px;max-height:90vh;overflow:auto;}
+.modal-box h3{margin:0 0 14px;font-size:17px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.chart-wrap{height:240px;}
+.support-card{display:none;}
+.info-block{border:1px solid var(--border);border-radius:13px;padding:13px;
+  background:rgba(255,255,255,.02);margin-bottom:9px;}
+
+.force-sub-overlay{position:fixed;inset:0;
+  background:linear-gradient(160deg,#050b14 0%,#081320 50%,#0c1a2b 100%);
+  display:none;z-index:999;padding:24px 20px;overflow-y:auto;
+  flex-direction:column;align-items:center;justify-content:center;}
+.force-sub-overlay.show{display:flex;}
+.force-sub-overlay.high-z{z-index:1000;}
+.force-sub-box{width:100%;max-width:420px;
+  background:linear-gradient(145deg,rgba(12,26,43,.98),rgba(8,19,32,.98));
+  border-radius:24px;padding:28px 22px;border:1px solid rgba(229,185,58,.35);text-align:center;}
+.force-sub-icon{font-size:60px;margin-bottom:14px;}
+.force-sub-box h2{color:var(--gold);font-size:22px;font-weight:900;margin:0 0 10px;}
+.force-sub-box .desc{color:var(--muted);font-size:13px;line-height:1.7;margin-bottom:20px;}
+
+.channel-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:15px 16px;margin-bottom:10px;border-radius:14px;
+  background:linear-gradient(135deg,#1e5bc9,#3b82f6);color:#fff !important;
+  text-decoration:none;font-weight:700;font-size:14px;cursor:pointer;
+  border:1px solid rgba(96,165,250,.3);}
+.channel-btn .name{flex:1;text-align:right;display:flex;align-items:center;gap:8px;}
+.channel-btn .arrow{color:var(--gold2);font-weight:900;font-size:16px;}
+
+.export-card{border-radius:14px;padding:14px;margin-bottom:10px;}
+.export-card.html{border:1px solid rgba(229,185,58,.3);background:rgba(229,185,58,.05);}
+.export-card.csv{border:1px solid rgba(59,130,246,.3);background:rgba(59,130,246,.05);}
+.export-card .title{font-weight:800;font-size:13px;margin-bottom:6px;}
+.export-card.html .title{color:var(--gold);}
+.export-card.csv .title{color:var(--blue2);}
+
+.split-preview{display:flex;gap:8px;margin:10px 0;padding:12px;border-radius:12px;
+  background:rgba(59,130,246,.06);border:1px solid rgba(59,130,246,.25);}
+.split-preview .col{flex:1;text-align:center;padding:6px;}
+.split-preview .col .num{font-size:16px;font-weight:900;margin-top:4px;}
+.split-preview .col .lbl{font-size:10px;color:var(--muted);font-weight:600;}
+.split-preview .col.reinvest .num{color:var(--green2);}
+.split-preview .col.withdraw .num{color:var(--gold);}
+.min-note{font-size:10.5px;color:var(--muted);margin:-6px 0 10px;line-height:1.6;}
+
+@media(min-width:700px){
+  .container{padding:20px;}
+  .stats-grid{grid-template-columns:repeat(4,1fr);}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-main">
+      <div class="logo">📈</div>
+      <div>
+        <div class="brand-title">INVEST BOT</div>
+        <div class="brand-sub">
+          <span class="live-dot"></span>
+          <span data-i18n="app.subtitle">منصة استثمار ذكية</span>
+        </div>
+      </div>
+    </div>
+    <div class="brand-right">
+      <button id="langBtn" class="lang-btn" onclick="toggleLang()">
+        <span id="langFlag">🇬🇧</span>
+        <span id="langText">EN</span>
+      </button>
+      <div id="adminTag" class="admin-tag" data-i18n="app.admin_tag">👑 مشرف</div>
+    </div>
+  </div>
+  <div class="badges">
+    <span class="badge gold">💎 USDT</span>
+    <span class="badge green">🤖 AI</span>
+    <span class="badge blue">🔗 BEP20</span>
+    <span class="badge">🔒 Secure</span>
+  </div>
+</div>
+
+<div id="loading" class="loading">
+  <div class="loading-spinner"></div>
+  <div data-i18n="loading.text">جارٍ التحميل...</div>
+</div>
+
+<div id="appContent" style="display:none;">
+
+  <div id="page-home" class="page active">
+    <div class="container">
+
+      <div class="wallet wallet-income clickable" onclick="openWalletModal()">
+        <div class="wallet-header">
+          <div class="wallet-label" data-i18n="home.income_wallet">💰 محفظة الدخل (قابلة للسحب)</div>
+          <div class="wallet-icon">💵</div>
+        </div>
+        <div class="wallet-value">
+          <span class="num" id="incomeVal">0.00</span>
+          <span class="currency">USDT</span>
+        </div>
+        <div id="incomeStatus" class="wallet-status status-waiting">—</div>
+        <div class="wallet-tap-hint">
+          👆 <span data-i18n="wallet.tap_hint">اضغط لإعادة الاستثمار</span>
+        </div>
+      </div>
+
+      <div id="investmentCard" class="wallet wallet-invest">
+        <div class="wallet-header">
+          <div class="wallet-label" data-i18n="home.invest_wallet">📊 محفظة الاستثمار (مجمّد)</div>
+          <div class="wallet-icon">🔒</div>
+        </div>
+        <div class="wallet-value">
+          <span class="num" id="investVal">0.00</span>
+          <span class="currency">USDT</span>
+        </div>
+        <div id="investProgressWrap" class="progress-wrap">
+          <div class="progress-bar">
+            <div class="progress-fill" id="investProgress" style="width:0%;"></div>
+          </div>
+          <div class="progress-info">
+            <span><span data-i18n="wallet.days_elapsed">📅 مرّ:</span> <b id="investElapsed">0</b> <span data-i18n="wallet.days_unit">يوم</span></span>
+            <span><span data-i18n="wallet.days_left">⏳ متبقي:</span> <b id="remainDays" style="color:#f7d569;">—</b> <span data-i18n="wallet.days_unit">يوم</span></span>
+          </div>
+        </div>
+        <div class="muted" data-i18n="home.invest_note" style="font-size:10.5px;margin-top:10px;line-height:1.6;">
+          🔄 عند انتهاء المدة يُعاد رأس المال تلقائياً إلى محفظة الدخل.
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat"><div class="label" data-i18n="home.stat.total_dep">إجمالي الإيداع</div>
+          <div class="value"><span id="totalDep">0.00</span></div></div>
+        <div class="stat"><div class="label" data-i18n="home.stat.total_wd">إجمالي السحب</div>
+          <div class="value"><span id="totalWd">0.00</span></div></div>
+        <div class="stat"><div class="label" data-i18n="home.stat.ref_earn">أرباح الإحالات</div>
+          <div class="value"><span id="refEarn">0.00</span></div></div>
+        <div class="stat"><div class="label" data-i18n="home.stat.days">أيام الاستثمار</div>
+          <div class="value"><span id="daysActive">0</span></div></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="home.levels_title">📊 مستويات الاستثمار</h3>
+        <div id="levelsList"><div class="muted center">...</div></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="home.info_title">ℹ️ معلومات الاستثمار</h3>
+        <div class="info-block">
+          <div class="muted" data-i18n="home.info.duration" style="font-size:11px;">⏱️ مدة الاستثمار</div>
+          <div style="font-weight:800;margin-top:5px;font-size:14px;">
+            <span id="infoDuration">90</span> <span data-i18n="home.info.duration_val">يوم من تاريخ الإيداع</span>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="muted" data-i18n="home.info.fee" style="font-size:11px;">💵 رسوم سحب الأرباح</div>
+          <div style="font-size:12.5px;margin-top:5px;line-height:1.7;">
+            <b style="color:var(--warn);"><span id="infoFee1">20</span>%</b> <span data-i18n="home.info.fee_before">قبل 40 يوم</span><br>
+            <b style="color:var(--green2);"><span id="infoFee2">10</span>%</b> <span data-i18n="home.info.fee_after">عند الاسترداد</span>
+          </div>
+        </div>
+        <div class="info-block">
+          <div class="muted" data-i18n="home.info.capital" style="font-size:11px;">🔒 رأس المال</div>
+          <div style="font-size:12px;margin-top:5px;line-height:1.6;" id="infoCapitalDesc"></div>
+        </div>
+        <div class="info-block">
+          <div class="muted" data-i18n="home.info.daily" style="font-size:11px;">🌙 الأرباح اليومية</div>
+          <div style="font-size:12px;margin-top:5px;line-height:1.6;" data-i18n="home.info.daily_desc">
+            تُضاف الأرباح تلقائياً إلى محفظة الدخل يومياً عند 12 منتصف الليل.
+          </div>
+        </div>
+        <div class="info-block" style="border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.05);">
+          <div class="muted" data-i18n="home.info.bonus" style="font-size:11px;">🎁 مكافأة الإيداع</div>
+          <div style="font-size:12.5px;margin-top:5px;line-height:1.7;" id="infoBonusDesc"></div>
+        </div>
+        <div class="network-warning">
+          <div class="title" data-i18n="home.info.network">⚠️ الشبكة المدعومة</div>
+          <div class="body" data-i18n="home.info.network_desc">USDT BEP20 فقط. أي شبكة أخرى = فقدان المبلغ.</div>
+        </div>
+      </div>
+
+      <div id="supportCard" class="card support-card">
+        <h3 data-i18n="home.support">💬 الدعم</h3>
+        <button class="btn secondary" onclick="openSupport()" data-i18n="home.contact_support">التواصل مع الدعم</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-deposit" class="page">
+    <div class="container">
+      <div class="card">
+        <h3 data-i18n="deposit.title">💳 طلب إيداع</h3>
+        <div class="network-warning" style="margin-bottom:14px;">
+          <div class="title" data-i18n="deposit.warning_title">⚠️ تحذير مهم</div>
+          <div class="body" data-i18n="deposit.warning_body">استخدم شبكة USDT BEP20 فقط. الإرسال عبر شبكة مختلفة يؤدي إلى فقدان المبلغ نهائياً.</div>
+        </div>
+        <label data-i18n="deposit.wallet_label">💼 عنوان المحفظة:</label>
+        <div class="list-item" style="word-break:break-all;font-family:monospace;background:rgba(59,130,246,.06);border-color:rgba(59,130,246,.3);font-size:12px;color:#8ab9ff;">
+          <span id="depositWallet">-</span>
+        </div>
+        <button class="btn secondary small" onclick="copyWallet()" data-i18n="deposit.copy">📋 نسخ العنوان</button>
+        <div style="height:18px"></div>
+        <label data-i18n="deposit.amount_label">💰 المبلغ (USDT)</label>
+        <input id="depAmount" type="number" step="0.01" placeholder="10.00"/>
+        <label data-i18n="deposit.photo_label">📷 لقطة شاشة لعملية الإيداع</label>
+        <input id="depScreenshot" type="file" accept="image/*"/>
+        <div id="depScreenshotPreview" class="muted" data-i18n="deposit.photo_hint" style="margin-top:8px;font-size:11.5px;">
+          📸 اختر لقطة واضحة تظهر مبلغ الإيداع وتفاصيل العملية.
+        </div>
+        <button class="btn success" onclick="submitDeposit()" data-i18n="deposit.submit">📤 إرسال طلب الإيداع</button>
+        <div class="info-block" style="margin-top:14px;border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.05);">
+          <div style="color:var(--blue2);font-weight:800;font-size:12.5px;margin-bottom:6px;" data-i18n="deposit.note_title">⏳ ملاحظة</div>
+          <div class="muted" data-i18n="deposit.note_body" style="font-size:11.5px;line-height:1.7;">بعد الإرسال تصل لقطة الشاشة للإدارة للمراجعة. قد تستغرق المراجعة حتى 24 ساعة.</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="deposit.history">📜 سجل الإيداعات</h3>
+        <div id="depositsList" class="muted center" data-i18n="deposit.no_history">لا توجد عمليات</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-withdraw" class="page">
+    <div class="container">
+      <div class="card">
+        <h3 data-i18n="withdraw.title">💸 طلب سحب</h3>
+        <div class="wallet wallet-income" style="padding:16px;margin-bottom:14px;">
+          <div class="wallet-header">
+            <div class="wallet-label" data-i18n="withdraw.balance">💰 رصيد محفظة الدخل</div>
+            <div class="wallet-icon" style="font-size:22px;">💵</div>
+          </div>
+          <div class="wallet-value" style="font-size:28px;">
+            <span class="num" id="wdIncomeVal">0.00</span>
+            <span class="currency">USDT</span>
+          </div>
+        </div>
+        <div class="network-warning" style="margin-bottom:14px;">
+          <div class="title" data-i18n="withdraw.warning_title">⚠️ تنبيه</div>
+          <div class="body" data-i18n="withdraw.warning_body">تأكد من عنوان محفظة BEP20 قبل الإرسال.</div>
+        </div>
+        <label data-i18n="withdraw.amount_label">💰 المبلغ (USDT)</label>
+        <input id="wdAmount" type="number" step="0.01" placeholder="10.00"/>
+        <label data-i18n="withdraw.wallet_label">📮 عنوان محفظة BEP20</label>
+        <input id="wdWallet" type="text" placeholder="0x..."/>
+        <div id="minWdInfo" class="muted" style="font-size:11.5px;margin-top:4px;"></div>
+        <div id="wdLevelInfo" class="muted" style="font-size:11.5px;margin-top:4px;"></div>
+        <div id="wdFeeInfo" class="muted" style="font-size:11.5px;margin-top:4px;"></div>
+        <button class="btn danger" onclick="submitWithdrawal()" data-i18n="withdraw.submit">💸 إرسال طلب السحب</button>
+        <div class="muted" style="font-size:11px;line-height:1.7;margin-top:12px;text-align:center;" data-i18n="withdraw.note">
+          ⏳ قد تستغرق المعالجة حتى 24 ساعة
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="withdraw.history">📜 سجل السحوبات</h3>
+        <div id="withdrawalsList" class="muted center" data-i18n="deposit.no_history">لا توجد عمليات</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-profits" class="page">
+    <div class="container">
+      <div class="card">
+        <h3 data-i18n="profits.title">📈 الأرباح</h3>
+        <div class="stats-grid">
+          <div class="stat"><div class="label" data-i18n="profits.today">أرباح اليوم</div>
+            <div class="value"><span id="todayProfit">0.00</span></div></div>
+          <div class="stat"><div class="label" data-i18n="profits.days">أيام الاستثمار</div>
+            <div class="value"><span id="profitDays">0</span></div></div>
+          <div class="stat"><div class="label" data-i18n="profits.total">إجمالي الأرباح</div>
+            <div class="value"><span id="totalProfits">0.00</span></div></div>
+          <div class="stat"><div class="label" data-i18n="profits.remaining">الأيام المتبقية</div>
+            <div class="value"><span id="hpRecovery">—</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="profits.history">📜 آخر الأرباح</h3>
+        <div id="profitsList" class="muted center" data-i18n="profits.no_history">لا توجد أرباح</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-referral" class="page">
+    <div class="container">
+      <div class="card">
+        <h3 data-i18n="ref.title">🎁 أرباح الإحالات</h3>
+        <div class="wallet wallet-income" style="padding:16px;margin-bottom:14px;">
+          <div class="wallet-header">
+            <div class="wallet-label" data-i18n="ref.total">إجمالي أرباح الإحالات</div>
+            <div class="wallet-icon" style="font-size:22px;">🎁</div>
+          </div>
+          <div class="wallet-value" style="font-size:28px;">
+            <span class="num" id="refTotal">0.00</span>
+            <span class="currency">USDT</span>
+          </div>
+        </div>
+        <div class="list-item">
+          <b style="color:var(--gold);" data-i18n="ref.level_a">🥇 المستوى A</b>
+          <span class="muted"> — 10%</span>
+          <div id="refA" class="muted" style="font-size:11px;margin-top:8px;">—</div>
+        </div>
+        <div class="list-item">
+          <b style="color:var(--blue2);" data-i18n="ref.level_b">🥈 المستوى B</b>
+          <span class="muted"> — 3%</span>
+          <div id="refB" class="muted" style="font-size:11px;margin-top:8px;">—</div>
+        </div>
+        <div class="list-item">
+          <b style="color:var(--green2);" data-i18n="ref.level_c">🥉 المستوى C</b>
+          <span class="muted"> — 2%</span>
+          <div id="refC" class="muted" style="font-size:11px;margin-top:8px;">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="ref.link_title">🔗 رابط الإحالة</h3>
+        <input id="refLink" type="text" readonly value="-"/>
+        <div class="row">
+          <button class="btn secondary" onclick="copyRef()" data-i18n="ref.copy">📋 نسخ</button>
+          <button class="btn" onclick="shareRef()" data-i18n="ref.share">📤 مشاركة</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="page-admin" class="page">
+    <div class="container">
+      <div class="card">
+        <h3 data-i18n="admin.title">👑 لوحة الإدارة</h3>
+        <div class="stats-grid">
+          <div class="stat"><div class="label" data-i18n="admin.users">المستخدمون</div><div class="value"><span id="admUsers">0</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.active_inv">الاستثمارات النشطة</div><div class="value"><span id="admActiveInv">0</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.pending_dep">إيداعات معلقة</div><div class="value"><span id="admPendingDep">0</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.pending_wd">سحوبات معلقة</div><div class="value"><span id="admPendingWd">0</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.total_dep">إجمالي الإيداعات</div><div class="value"><span id="admTotalDep">0.00</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.total_wd">إجمالي السحوبات</div><div class="value"><span id="admTotalWd">0.00</span></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.today_title">📅 ملخص اليوم</h3>
+        <div class="stats-grid">
+          <div class="stat"><div class="label" data-i18n="admin.today_profits">أرباح اليوم</div><div class="value"><span id="tdProf">0.00</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.today_dep">إيداعات اليوم</div><div class="value"><span id="tdDep">0.00</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.today_wd">سحوبات اليوم</div><div class="value"><span id="tdWd">0.00</span></div></div>
+          <div class="stat"><div class="label" data-i18n="admin.today_count">عدد الأرباح</div><div class="value"><span id="tdProfCnt">0</span></div></div>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn gold" onclick="runProfits()" data-i18n="admin.run_profits">⚡ تنفيذ الأرباح</button>
+          <button class="btn secondary" onclick="sendDailyReportNow()" data-i18n="admin.send_report">📊 التقرير</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.chart_profits">📈 الأرباح - آخر 30 يوم</h3>
+        <div class="chart-wrap"><canvas id="profitChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.chart_deposits">💰 الإيداعات - آخر 30 يوم</h3>
+        <div class="chart-wrap"><canvas id="depositChart"></canvas></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.broadcast_title">📢 رسالة جماعية</h3>
+        <textarea id="broadcastMsg" data-i18n-placeholder="admin.broadcast_hint" placeholder="اكتب الرسالة هنا..."></textarea>
+        <button class="btn" onclick="sendBroadcast()" data-i18n="admin.broadcast_btn">📢 إرسال للجميع</button>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.export_title">📥 تصدير البيانات</h3>
+        <div class="muted" data-i18n="admin.export_hint" style="font-size:11px;line-height:1.7;margin-bottom:12px;">اختر طريقة التصدير:</div>
+        <div class="export-card html">
+          <div class="title" data-i18n="admin.export_html_title">📊 تقرير HTML احترافي</div>
+          <div class="muted" data-i18n="admin.export_html_desc" style="font-size:11px;line-height:1.6;margin-bottom:10px;">صفحة أنيقة بجداول ملونة وملخص إحصائي.</div>
+          <button class="btn gold" onclick="exportHTML()" style="margin:0;" data-i18n="admin.export_html_btn">📤 إرسال تقرير HTML</button>
+        </div>
+        <div class="export-card csv">
+          <div class="title" data-i18n="admin.export_csv_title">📄 ملفات CSV</div>
+          <div class="muted" data-i18n="admin.export_csv_desc" style="font-size:11px;line-height:1.6;margin-bottom:10px;">3 ملفات منفصلة.</div>
+          <button class="btn" onclick="exportCSV('all')" style="margin:0;" data-i18n="admin.export_csv_btn">📤 إرسال ملفات CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.pending_deps_title">💳 طلبات الإيداع المعلقة</h3>
+        <div id="admDeposits" class="muted center" data-i18n="admin.no_data">لا توجد عمليات</div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.pending_wds_title">💸 طلبات السحب المعلقة</h3>
+        <div id="admWithdrawals" class="muted center" data-i18n="admin.no_data">لا توجد عمليات</div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.inv_management">📊 إدارة الاستثمارات</h3>
+        <div class="stats-grid">
+          <div class="stat"><div class="label">Total</div><div class="value"><span id="invTotal">0</span></div></div>
+          <div class="stat"><div class="label">Active</div><div class="value"><span id="invActive">0</span></div></div>
+          <div class="stat"><div class="label">Stopped</div><div class="value"><span id="invStopped">0</span></div></div>
+          <div class="stat"><div class="label">Matured</div><div class="value"><span id="invMatured">0</span></div></div>
+          <div class="stat"><div class="label">Sum</div><div class="value"><span id="invAmount">0.00</span></div></div>
+        </div>
+        <div class="row" style="margin-top:10px;flex-wrap:wrap;">
+          <button class="btn secondary" onclick="loadInvestments('all')">All</button>
+          <button class="btn secondary" onclick="loadInvestments('active')">Active</button>
+          <button class="btn secondary" onclick="loadInvestments('inactive')">Stopped</button>
+          <button class="btn secondary" onclick="loadInvestments('matured')">Matured</button>
+        </div>
+        <div id="admInvestments" style="margin-top:10px;"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.channels_title">📢 قنوات الاشتراك الإجباري</h3>
+        <div class="info-block" style="border-color:rgba(229,185,58,.3);background:rgba(229,185,58,.05);margin-bottom:12px;">
+          <div class="muted" data-i18n="admin.channels_warning" style="font-size:11.5px;line-height:1.7;">⚠️ يجب أن يكون البوت مشرفاً (Admin) في القناة.</div>
+        </div>
+        <input id="chIdentifier" type="text" data-i18n-placeholder="admin.channels_input" placeholder="@MyChannel"/>
+        <button class="btn" onclick="addChannel()" data-i18n="admin.channels_add">➕ إضافة قناة</button>
+        <div id="channelsList" style="margin-top:14px;"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.manual_profit_title">💰 إضافة ربح يدوي</h3>
+        <select id="mpUserSelect"><option value="">-- --</option></select>
+        <input id="mpUserId" type="number" data-i18n-placeholder="admin.manual_profit_user" placeholder="Telegram ID"/>
+        <input id="mpAmount" type="number" step="0.01" data-i18n-placeholder="admin.manual_profit_amount" placeholder="Amount"/>
+        <input id="mpNote" type="text" data-i18n-placeholder="admin.manual_profit_note" placeholder="Note"/>
+        <button class="btn success" onclick="addManualProfit()" data-i18n="admin.manual_profit_btn">➕ إضافة الربح</button>
+        <div id="mpResult" class="muted" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.deduct_title">➖ خصم من الرصيد</h3>
+        <select id="dbUserSelect"><option value="">-- --</option></select>
+        <input id="dbUserId" type="number" data-i18n-placeholder="admin.manual_profit_user" placeholder="Telegram ID"/>
+        <input id="dbAmount" type="number" step="0.01" data-i18n-placeholder="admin.manual_profit_amount" placeholder="Amount"/>
+        <input id="dbNote" type="text" data-i18n-placeholder="admin.manual_profit_note" placeholder="Note"/>
+        <button class="btn danger" onclick="deductBalance()" data-i18n="admin.deduct_btn">➖ خصم الرصيد</button>
+        <div id="dbResult" class="muted" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.settings_title">⚙️ الإعدادات</h3>
+        <label data-i18n="admin.settings_duration">⏱️ مدة الاستثمار الافتراضية (بالأيام)</label>
+        <input id="sDuration" type="number" placeholder="90"/>
+        <label data-i18n="admin.settings_min_reinvest">💰 الحد الأدنى لإعادة استثمار رأس المال (USDT)</label>
+        <input id="sMinReinvest" type="number" step="0.01" min="1" placeholder="20"/>
+        <label data-i18n="admin.settings_ref_a">🥇 نسبة الإحالة A (%)</label>
+        <input id="sRefA" type="number" step="0.01"/>
+        <label data-i18n="admin.settings_ref_b">🥈 نسبة الإحالة B (%)</label>
+        <input id="sRefB" type="number" step="0.01"/>
+        <label data-i18n="admin.settings_ref_c">🥉 نسبة الإحالة C (%)</label>
+        <input id="sRefC" type="number" step="0.01"/>
+        <label data-i18n="admin.settings_fee1">💵 رسوم السحب قبل 40 يوم (%)</label>
+        <input id="sF1" type="number" step="0.01"/>
+        <label data-i18n="admin.settings_fee2">💵 رسوم السحب عند الاسترداد (%)</label>
+        <input id="sF2" type="number" step="0.01"/>
+        <label data-i18n="admin.settings_support">💬 اسم مستخدم الدعم (بدون @)</label>
+        <input id="sSupport" type="text"/>
+        <label data-i18n="admin.settings_welcome">🎁 مكافأة الترحيب (0 = معطلة)</label>
+        <input id="sWelcomeBonus" type="number" step="0.01"/>
+        <label data-i18n="admin.settings_dep_bonus">💰 مكافأة الإيداع % (تُضاف لمحفظة الدخل)</label>
+        <input id="sDepositBonus" type="number" step="0.1" min="0" max="100"/>
+        <label data-i18n="admin.settings_wallet">💼 عنوان محفظة الإيداع (USDT BEP20)</label>
+        <input id="sDepositWallet" type="text" placeholder="0x..." style="font-family:monospace;font-size:12px;"/>
+        <button class="btn gold" onclick="saveSettings()" data-i18n="admin.settings_save">💾 حفظ الإعدادات</button>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.levels_title">📊 المستويات</h3>
+        <div id="admLevels"></div>
+        <div class="admin-section">
+          <h4 data-i18n="admin.levels_add">➕ إضافة مستوى</h4>
+          <input id="lvlName" type="text" data-i18n-placeholder="admin.levels_name" placeholder="Name"/>
+          <input id="lvlMin" type="number" step="0.01" data-i18n-placeholder="admin.levels_min" placeholder="Min"/>
+          <input id="lvlMax" type="number" step="0.01" data-i18n-placeholder="admin.levels_max" placeholder="Max"/>
+          <input id="lvlDaily" type="number" step="0.01" data-i18n-placeholder="admin.levels_daily" placeholder="%"/>
+          <input id="lvlMinWd" type="number" step="0.01" data-i18n-placeholder="admin.levels_minwd" placeholder="Min WD"/>
+          <button class="btn" onclick="addLevel()" data-i18n="admin.levels_add_btn">➕ إضافة المستوى</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="admin.users_title">👥 المستخدمون</h3>
+        <div id="admUserList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="levelModal" class="modal">
+  <div class="modal-box">
+    <h3 data-i18n="modal.edit_level">✏️ تعديل المستوى</h3>
+    <input id="editLevelId" type="hidden"/>
+    <label data-i18n="admin.levels_name">اسم المستوى</label><input id="editLevelName" type="text"/>
+    <label data-i18n="admin.levels_min">الحد الأدنى</label><input id="editLevelMin" type="number" step="0.01"/>
+    <label data-i18n="admin.levels_max">الحد الأعلى</label><input id="editLevelMax" type="number" step="0.01"/>
+    <label data-i18n="admin.levels_daily">النسبة اليومية</label><input id="editLevelDaily" type="number" step="0.01"/>
+    <label data-i18n="admin.levels_minwd">الحد الأدنى للسحب</label><input id="editLevelMinWd" type="number" step="0.01"/>
+    <div class="row">
+      <button class="btn secondary" onclick="closeLevelModal()" data-i18n="modal.cancel">إلغاء</button>
+      <button class="btn" onclick="saveLevelEdit()" data-i18n="modal.save">💾 حفظ</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal محفظة الدخل — إعادة استثمار فقط -->
+<div id="walletModal" class="modal">
+  <div class="modal-box">
+    <h3 data-i18n="wallet.modal_title">💰 محفظة الدخل</h3>
+
+    <div class="info-block" style="border-color:rgba(16,185,129,.4);background:rgba(16,185,129,.07);text-align:center;">
+      <div class="muted" data-i18n="wallet.modal_balance" style="font-size:11px;">الرصيد المتاح</div>
+      <div style="font-size:32px;font-weight:900;color:var(--green2);margin-top:6px;">
+        <span id="walletModalBalance">0.00</span>
+        <span style="font-size:14px;opacity:.8;">USDT</span>
+      </div>
+    </div>
+
+    <div id="walletActiveWarn" class="network-warning" style="display:none;margin-bottom:12px;">
+      <div class="title" data-i18n="wallet.cant_reinvest_title">⏳ استثمار نشط</div>
+      <div class="body" data-i18n="wallet.cant_reinvest_active">
+        لديك استثمار نشط حالياً. يمكنك إعادة الاستثمار بعد انتهاء استثمارك الحالي.
+      </div>
+    </div>
+
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-bottom:12px;">
+      <span data-i18n="wallet.modal_hint">أدخل المبلغ الذي تريد إعادة استثماره. الحد الأدنى:</span>
+      <b id="walletModalMinHint" style="color:var(--gold);">20 USDT</b>
+    </div>
+
+    <label data-i18n="wallet.modal_amount_label">💵 المبلغ (USDT)</label>
+    <input id="walletModalAmount" type="number" step="0.01" placeholder="20.00"
+           oninput="updateWalletPreview()"/>
+
+    <div class="split-preview">
+      <div class="col reinvest">
+        <div class="lbl" data-i18n="wallet.modal_reinvest_col">♻️ سيُستثمر</div>
+        <div class="num" id="walletPreviewReinvest">0.00</div>
+      </div>
+      <div class="col withdraw">
+        <div class="lbl" data-i18n="wallet.modal_remaining_col">💵 المتبقي بالمحفظة</div>
+        <div class="num" id="walletPreviewRemaining">0.00</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:14px;">
+      <button id="walletReinvestBtn" class="btn success" style="margin-top:0;padding:15px;font-size:15px;" onclick="walletDoReinvest()">
+        <span data-i18n="wallet.modal_btn_reinvest">♻️ إعادة استثمار</span>
+      </button>
+      <button class="btn secondary" style="margin-top:0;" onclick="closeWalletModal()" data-i18n="modal.cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<div class="force-sub-overlay" id="forceSubOverlay">
+  <div class="force-sub-box">
+    <div class="force-sub-icon">🔒</div>
+    <h2 data-i18n="force.title">الاشتراك الإجباري</h2>
+    <p class="desc" data-i18n="force.desc">للاستفادة من خدمات البوت، يرجى الاشتراك في القنوات ثم الضغط على زر التحقق.</p>
+    <div id="forceSubChannels"><div class="muted center">...</div></div>
+    <button class="btn gold" onclick="checkForceSub(true)" style="margin-top:16px;" data-i18n="force.check">✅ تحققت من الاشتراك</button>
+    <p class="muted" style="margin-top:10px;font-size:11px;" data-i18n="force.auto_check">سيتم إعادة الفحص تلقائياً كل 3 ثوانٍ</p>
+  </div>
+</div>
+
+<div class="force-sub-overlay high-z" id="phoneRegOverlay">
+  <div class="force-sub-box">
+    <div class="force-sub-icon" style="animation:none;">📱</div>
+    <h2 data-i18n="phone.title">تسجيل رقم الهاتف</h2>
+    <p class="desc" data-i18n="phone.desc">لتأمين حسابك، يرجى إدخال رقم هاتفك للمتابعة.</p>
+    <input id="phoneInputOverlay" type="tel" placeholder="+963xxxxxxxxx" style="text-align:center;font-size:16px;font-weight:700;letter-spacing:1px;"/>
+    <button class="btn gold" onclick="submitPhoneOverlay()" style="margin-top:14px;" data-i18n="phone.submit">تسجيل الرقم والمتابعة</button>
+    <p class="muted" style="margin-top:12px;font-size:11px;line-height:1.6;" data-i18n="phone.note">🔒 رقمك محفوظ بشكل آمن.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<div class="bottom-nav">
+  <div class="nav-inner">
+    <button class="nav-btn active" data-page="home" onclick="setPage('home')">
+      <span class="ico">🏠</span><span class="lbl" data-i18n="nav.home">الرئيسية</span>
+    </button>
+    <button class="nav-btn" data-page="deposit" onclick="setPage('deposit')">
+      <span class="ico">💳</span><span class="lbl" data-i18n="nav.deposit">إيداع</span>
+    </button>
+    <button class="nav-btn" data-page="withdraw" onclick="setPage('withdraw')">
+      <span class="ico">💸</span><span class="lbl" data-i18n="nav.withdraw">سحب</span>
+    </button>
+    <button class="nav-btn" data-page="profits" onclick="setPage('profits')">
+      <span class="ico">📈</span><span class="lbl" data-i18n="nav.profits">أرباحي</span>
+    </button>
+    <button class="nav-btn" data-page="referral" onclick="setPage('referral')">
+      <span class="ico">🎁</span><span class="lbl" data-i18n="nav.referral">إحالات</span>
+    </button>
+    <button id="adminTab" class="nav-btn admin" data-page="admin" onclick="setPage('admin')">
+      <span class="ico">👑</span><span class="lbl" data-i18n="nav.admin">إدارة</span>
+    </button>
+  </div>
+</div>
+
+<script>
+const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+const INIT = tg && tg.initData ? tg.initData : '';
+if (tg) { try { tg.ready(); tg.expand(); } catch(e){} }
+
+let STATE = {};
+let profitChartInstance = null;
+let depositChartInstance = null;
+let forceSubTimer = null;
+
+const I18N = {
+  ar: {
+    'app.subtitle':'منصة استثمار ذكية','app.admin_tag':'👑 مشرف',
+    'loading.text':'جارٍ التحميل...',
+    'home.income_wallet':'💰 محفظة الدخل (قابلة للسحب)',
+    'home.invest_wallet':'📊 محفظة الاستثمار (مجمّد)',
+    'home.invest_note':'🔄 عند انتهاء المدة يُعاد رأس المال تلقائياً إلى محفظة الدخل.',
+    'home.stat.total_dep':'إجمالي الإيداع','home.stat.total_wd':'إجمالي السحب',
+    'home.stat.ref_earn':'أرباح الإحالات','home.stat.days':'أيام الاستثمار',
+    'home.levels_title':'📊 مستويات الاستثمار','home.info_title':'ℹ️ معلومات الاستثمار',
+    'home.info.duration':'⏱️ مدة الاستثمار','home.info.duration_val':'يوم من تاريخ الإيداع',
+    'home.info.fee':'💵 رسوم سحب الأرباح','home.info.fee_before':'قبل 40 يوم','home.info.fee_after':'عند الاسترداد',
+    'home.info.capital':'🔒 رأس المال',
+    'home.info.capital_desc':'عند انتهاء المدة يُحوَّل رأس المال تلقائياً إلى محفظة الدخل. يمكنك بعدها السحب أو إعادة استثمار أي مبلغ (الحد الأدنى {min} USDT).',
+    'home.info.daily':'🌙 الأرباح اليومية','home.info.daily_desc':'تُضاف الأرباح تلقائياً إلى محفظة الدخل يومياً عند 12 منتصف الليل.',
+    'home.info.bonus':'🎁 مكافأة الإيداع','home.info.bonus_desc':'احصل على {pct}% من قيمة أي إيداع مباشرةً في محفظة الدخل.',
+    'home.info.network':'⚠️ الشبكة المدعومة','home.info.network_desc':'USDT BEP20 فقط. أي شبكة أخرى = فقدان المبلغ.',
+    'home.support':'💬 الدعم','home.contact_support':'التواصل مع الدعم',
+    'wallet.tap_hint':'اضغط لإعادة الاستثمار',
+    'wallet.ready':'✅ متاح للسحب • الحد الأدنى: {min} USDT',
+    'wallet.need':'⏳ تحتاج {diff} USDT للوصول للحد الأدنى',
+    'wallet.days_elapsed':'📅 مرّ:','wallet.days_left':'⏳ متبقي:','wallet.days_unit':'يوم',
+    'wallet.modal_title':'💰 محفظة الدخل',
+    'wallet.modal_balance':'الرصيد المتاح',
+    'wallet.modal_hint':'أدخل المبلغ الذي تريد إعادة استثماره. الحد الأدنى:',
+    'wallet.modal_amount_label':'💵 المبلغ (USDT)',
+    'wallet.modal_reinvest_col':'♻️ سيُستثمر',
+    'wallet.modal_remaining_col':'💵 المتبقي بالمحفظة',
+    'wallet.modal_btn_reinvest':'♻️ إعادة استثمار',
+    'wallet.cant_reinvest_title':'⏳ استثمار نشط',
+    'wallet.cant_reinvest_active':'لديك استثمار نشط حالياً. يمكنك إعادة الاستثمار بعد انتهاء استثمارك الحالي.',
+    'deposit.title':'💳 طلب إيداع','deposit.warning_title':'⚠️ تحذير مهم',
+    'deposit.warning_body':'استخدم شبكة USDT BEP20 فقط. الإرسال عبر شبكة مختلفة يؤدي إلى فقدان المبلغ نهائياً.',
+    'deposit.wallet_label':'💼 عنوان المحفظة:','deposit.copy':'📋 نسخ العنوان',
+    'deposit.amount_label':'💰 المبلغ (USDT)','deposit.photo_label':'📷 لقطة شاشة لعملية الإيداع',
+    'deposit.photo_hint':'📸 اختر لقطة واضحة تظهر مبلغ الإيداع وتفاصيل العملية.',
+    'deposit.submit':'📤 إرسال طلب الإيداع','deposit.note_title':'⏳ ملاحظة',
+    'deposit.note_body':'بعد الإرسال تصل لقطة الشاشة للإدارة للمراجعة. قد تستغرق المراجعة حتى 24 ساعة.',
+    'deposit.history':'📜 سجل الإيداعات','deposit.no_history':'لا توجد عمليات',
+    'withdraw.title':'💸 طلب سحب','withdraw.balance':'💰 رصيد محفظة الدخل',
+    'withdraw.warning_title':'⚠️ تنبيه','withdraw.warning_body':'تأكد من عنوان محفظة BEP20 قبل الإرسال.',
+    'withdraw.amount_label':'💰 المبلغ (USDT)','withdraw.wallet_label':'📮 عنوان محفظة BEP20',
+    'withdraw.submit':'💸 إرسال طلب السحب','withdraw.note':'⏳ قد تستغرق المعالجة حتى 24 ساعة',
+    'withdraw.history':'📜 سجل السحوبات',
+    'profits.title':'📈 الأرباح','profits.today':'أرباح اليوم','profits.days':'أيام الاستثمار',
+    'profits.total':'إجمالي الأرباح','profits.remaining':'الأيام المتبقية',
+    'profits.history':'📜 آخر الأرباح','profits.no_history':'لا توجد أرباح',
+    'ref.title':'🎁 أرباح الإحالات','ref.total':'إجمالي أرباح الإحالات',
+    'ref.level_a':'🥇 المستوى A','ref.level_b':'🥈 المستوى B','ref.level_c':'🥉 المستوى C',
+    'ref.no_refs':'لا توجد إحالات','ref.link_title':'🔗 رابط الإحالة',
+    'ref.copy':'📋 نسخ','ref.share':'📤 مشاركة',
+    'admin.title':'👑 لوحة الإدارة','admin.users':'المستخدمون','admin.active_inv':'الاستثمارات النشطة',
+    'admin.pending_dep':'إيداعات معلقة','admin.pending_wd':'سحوبات معلقة',
+    'admin.total_dep':'إجمالي الإيداعات','admin.total_wd':'إجمالي السحوبات',
+    'admin.today_title':'📅 ملخص اليوم','admin.today_profits':'أرباح اليوم',
+    'admin.today_dep':'إيداعات اليوم','admin.today_wd':'سحوبات اليوم','admin.today_count':'عدد الأرباح',
+    'admin.run_profits':'⚡ تنفيذ الأرباح','admin.send_report':'📊 التقرير',
+    'admin.chart_profits':'📈 الأرباح - آخر 30 يوم','admin.chart_deposits':'💰 الإيداعات - آخر 30 يوم',
+    'admin.broadcast_title':'📢 رسالة جماعية','admin.broadcast_hint':'اكتب الرسالة هنا...',
+    'admin.broadcast_btn':'📢 إرسال للجميع','admin.export_title':'📥 تصدير البيانات',
+    'admin.export_hint':'اختر طريقة التصدير:',
+    'admin.export_html_title':'📊 تقرير HTML احترافي',
+    'admin.export_html_desc':'صفحة أنيقة بجداول ملونة وملخص إحصائي.',
+    'admin.export_html_btn':'📤 إرسال تقرير HTML',
+    'admin.export_csv_title':'📄 ملفات CSV (Excel/Sheets)',
+    'admin.export_csv_desc':'3 ملفات منفصلة.',
+    'admin.export_csv_btn':'📤 إرسال ملفات CSV',
+    'admin.pending_deps_title':'💳 طلبات الإيداع المعلقة',
+    'admin.pending_wds_title':'💸 طلبات السحب المعلقة',
+    'admin.inv_management':'📊 إدارة الاستثمارات',
+    'admin.channels_title':'📢 قنوات الاشتراك الإجباري',
+    'admin.channels_warning':'⚠️ يجب أن يكون البوت مشرفاً (Admin) في القناة.',
+    'admin.channels_input':'@MyChannel أو https://t.me/MyChannel',
+    'admin.channels_add':'➕ إضافة قناة',
+    'admin.manual_profit_title':'💰 إضافة ربح يدوي','admin.manual_profit_user':'أو Telegram ID يدوياً',
+    'admin.manual_profit_amount':'المبلغ','admin.manual_profit_note':'ملاحظة (اختياري)',
+    'admin.manual_profit_btn':'➕ إضافة الربح',
+    'admin.deduct_title':'➖ خصم من الرصيد','admin.deduct_btn':'➖ خصم الرصيد',
+    'admin.settings_title':'⚙️ الإعدادات','admin.settings_duration':'⏱️ مدة الاستثمار الافتراضية (بالأيام)',
+    'admin.settings_min_reinvest':'💰 الحد الأدنى لإعادة استثمار رأس المال (USDT)',
+    'admin.settings_ref_a':'🥇 نسبة الإحالة A (%)','admin.settings_ref_b':'🥈 نسبة الإحالة B (%)',
+    'admin.settings_ref_c':'🥉 نسبة الإحالة C (%)',
+    'admin.settings_fee1':'💵 رسوم السحب قبل 40 يوم (%)','admin.settings_fee2':'💵 رسوم السحب عند الاسترداد (%)',
+    'admin.settings_support':'💬 اسم مستخدم الدعم (بدون @)',
+    'admin.settings_welcome':'🎁 مكافأة الترحيب (0 = معطلة)',
+    'admin.settings_dep_bonus':'💰 مكافأة الإيداع % (تُضاف لمحفظة الدخل)',
+    'admin.settings_wallet':'💼 عنوان محفظة الإيداع (USDT BEP20)',
+    'admin.settings_save':'💾 حفظ الإعدادات','admin.levels_title':'📊 المستويات',
+    'admin.levels_add':'➕ إضافة مستوى','admin.levels_name':'اسم المستوى',
+    'admin.levels_min':'الحد الأدنى','admin.levels_max':'الحد الأعلى (اختياري)',
+    'admin.levels_daily':'النسبة اليومية %','admin.levels_minwd':'الحد الأدنى للسحب',
+    'admin.levels_add_btn':'➕ إضافة المستوى','admin.users_title':'👥 المستخدمون',
+    'admin.user_edit_duration':'⏱️ تعديل المدة','admin.user_delete':'🗑️ حذف الحساب',
+    'admin.no_data':'لا توجد عمليات',
+    'nav.home':'الرئيسية','nav.deposit':'إيداع','nav.withdraw':'سحب','nav.profits':'أرباحي',
+    'nav.referral':'إحالات','nav.admin':'إدارة',
+    'modal.edit_level':'✏️ تعديل المستوى','modal.cancel':'إلغاء','modal.save':'💾 حفظ',
+    'force.title':'الاشتراك الإجباري',
+    'force.desc':'للاستفادة من خدمات البوت، يرجى الاشتراك في القنوات ثم الضغط على زر التحقق.',
+    'force.check':'✅ تحققت من الاشتراك','force.auto_check':'سيتم إعادة الفحص تلقائياً كل 3 ثوانٍ',
+    'phone.title':'تسجيل رقم الهاتف','phone.desc':'لتأمين حسابك، يرجى إدخال رقم هاتفك للمتابعة.',
+    'phone.submit':'تسجيل الرقم والمتابعة','phone.note':'🔒 رقمك محفوظ بشكل آمن.',
+    'toast.copied':'✅ تم النسخ','toast.copy_fail':'تعذر النسخ','toast.no_text':'لا يوجد نص',
+    'toast.unauthorized':'غير مصرح','toast.phone_invalid':'❌ أدخل رقم هاتف صحيح',
+    'toast.phone_ok':'✅ تم تسجيل الرقم بنجاح','toast.dep_sent':'✅ تم إرسال الطلب',
+    'toast.wd_sent':'✅ تم إرسال الطلب',
+    'toast.save_ok':'✅ تم الحفظ','toast.delete_ok':'✅ تم الحذف','toast.deleted':'✅ تم الحذف',
+    'toast.rejected':'تم الرفض','toast.approved':'✅ تمت الموافقة',
+    'toast.fill_fields':'املأ الحقول','toast.invalid_image':'اختر صورة صحيحة',
+    'toast.amount_invalid':'❌ المبلغ غير صالح','toast.wallet_invalid':'❌ عنوان BEP20 غير صالح',
+    'toast.wallet_required':'❌ أدخل عنوان المحفظة','toast.load_error':'تعذر التحميل',
+    'toast.load_fail':'فشل التحميل','toast.no_support':'الدعم غير متاح',
+    'toast.ref_unavailable':'الرابط غير متاح','toast.export_ok':'✅ تم الإرسال',
+    'toast.reinvest_ok':'✅ تم استثمار {amount} USDT بنجاح',
+    'confirm.delete_user':'هل أنت متأكد من حذف "{name}" نهائياً؟',
+    'confirm.delete_level':'حذف المستوى؟','confirm.delete_channel':'حذف هذه القناة؟',
+    'confirm.reject_dep':'رفض الطلب؟ سيتم إشعار المستخدم.','confirm.broadcast':'إرسال للجميع؟',
+    'confirm.run_profits':'تنفيذ حساب الأرباح الآن؟',
+    'confirm.invest_stop':'إيقاف الاستثمار؟','confirm.invest_activate':'تشغيل الاستثمار؟',
+    'confirm.reinvest_amount':'سيتم استثمار {amount} USDT من محفظة الدخل وبدء دورة جديدة. متابعة؟',
+    'alert.delete_word':'حذف',
+    'alert.delete_confirm_input':'⚠️ تحذير خطير!\n\nسيتم حذف جميع بيانات المستخدم:\n👤 {name}\n🆔 TG ID: {tg}\n\n⚠️ لا يمكن التراجع!\n\nللتأكيد اكتب: حذف',
+    'alert.cancelled':'❌ تم الإلغاء','alert.reason_required':'❌ اكتب السبب',
+    'alert.reason_prompt':'📝 اكتب سبب الرفض:',
+    'alert.reinvest_prompt':'🎁 إضافة {amount} USDT إلى {name}؟',
+    'alert.deduct_prompt':'⚠️ خصم {amount} من {name}؟',
+    'alert.duration_hint':'⏱️ تعديل مدة الاستثمار\n👤 {name}\n\n{current}\n\nأدخل المدة (1-3650):',
+    'alert.duration_current':'المدة الحالية: {days} يوم (خاصة)\nاتركه فارغاً للعودة إلى المدة الافتراضية.',
+    'alert.duration_default':'حالياً: المدة الافتراضية للمنصة.',
+    'alert.duration_invalid':'❌ المدة 1-3650 يوم',
+    'alert.duration_updated':'✅ تم تحديث المدة',
+    'msg.need_amount':'أدخل المبلغ وأرفق لقطة شاشة','msg.need_fields':'املأ الحقول',
+    'msg.below_min_reinvest':'❌ الحد الأدنى لإعادة الاستثمار {min} USDT',
+    'msg.exceeds_total':'❌ المبلغ أكبر من رأس المال',
+    'msg.insufficient_balance':'❌ الرصيد غير كافٍ ({balance} USDT)',
+    'msg.reinvest_processing':'⏳ جارٍ تنفيذ الاستثمار...',
+    'msg.dep_processing':'⏳ جارٍ تجهيز الصورة...',
+    'msg.broadcast_started':'📢 بدأ الإرسال',
+    'settings_saved':'✅ تم الحفظ','loading_error':'تعذّر الاتصال بالخادم',
+  },
+  en: {
+    'app.subtitle':'Smart Investment Platform','app.admin_tag':'👑 Admin',
+    'loading.text':'Loading...',
+    'home.income_wallet':'💰 Income Wallet (Withdrawable)',
+    'home.invest_wallet':'📊 Investment Wallet (Locked)',
+    'home.invest_note':'🔄 When matured, capital is returned automatically to your income wallet.',
+    'home.stat.total_dep':'Total Deposits','home.stat.total_wd':'Total Withdrawals',
+    'home.stat.ref_earn':'Referral Earnings','home.stat.days':'Investment Days',
+    'home.levels_title':'📊 Investment Levels','home.info_title':'ℹ️ Investment Information',
+    'home.info.duration':'⏱️ Investment Duration','home.info.duration_val':'days from deposit date',
+    'home.info.fee':'💵 Profit Withdrawal Fees','home.info.fee_before':'Before 40 days','home.info.fee_after':'At maturity',
+    'home.info.capital':'🔒 Capital',
+    'home.info.capital_desc':'When matured, capital is moved automatically to your income wallet. You can then withdraw or reinvest any amount (min {min} USDT).',
+    'home.info.daily':'🌙 Daily Profits','home.info.daily_desc':'Profits are added automatically to your income wallet daily at midnight.',
+    'home.info.bonus':'🎁 Deposit Bonus','home.info.bonus_desc':'Get {pct}% of any deposit directly to your income wallet.',
+    'home.info.network':'⚠️ Supported Network','home.info.network_desc':'USDT BEP20 only. Any other network = loss of funds.',
+    'home.support':'💬 Support','home.contact_support':'Contact Support',
+    'wallet.tap_hint':'Tap to reinvest',
+    'wallet.ready':'✅ Available • Min: {min} USDT',
+    'wallet.need':'⏳ Need {diff} USDT to reach minimum',
+    'wallet.days_elapsed':'📅 Elapsed:','wallet.days_left':'⏳ Remaining:','wallet.days_unit':'days',
+    'wallet.modal_title':'💰 Income Wallet',
+    'wallet.modal_balance':'Available Balance',
+    'wallet.modal_hint':'Enter the amount you want to reinvest. Minimum:',
+    'wallet.modal_amount_label':'💵 Amount (USDT)',
+    'wallet.modal_reinvest_col':'♻️ Will invest',
+    'wallet.modal_remaining_col':'💵 Remaining in wallet',
+    'wallet.modal_btn_reinvest':'♻️ Reinvest',
+    'wallet.cant_reinvest_title':'⏳ Active Investment',
+    'wallet.cant_reinvest_active':'You have an active investment. You can reinvest after it matures.',
+    'deposit.title':'💳 Deposit Request','deposit.warning_title':'⚠️ Important Warning',
+    'deposit.warning_body':'Use USDT BEP20 network ONLY. Other networks lead to permanent loss of funds.',
+    'deposit.wallet_label':'💼 Wallet Address:','deposit.copy':'📋 Copy Address',
+    'deposit.amount_label':'💰 Amount (USDT)','deposit.photo_label':'📷 Deposit Screenshot',
+    'deposit.photo_hint':'📸 Choose a clear screenshot showing amount and transaction details.',
+    'deposit.submit':'📤 Send Deposit Request','deposit.note_title':'⏳ Note',
+    'deposit.note_body':'After sending, the screenshot goes to admin. Review may take up to 24 hours.',
+    'deposit.history':'📜 Deposits History','deposit.no_history':'No transactions',
+    'withdraw.title':'💸 Withdraw Request','withdraw.balance':'💰 Income Wallet Balance',
+    'withdraw.warning_title':'⚠️ Warning','withdraw.warning_body':'Verify your BEP20 wallet address before sending.',
+    'withdraw.amount_label':'💰 Amount (USDT)','withdraw.wallet_label':'📮 BEP20 Wallet Address',
+    'withdraw.submit':'💸 Send Withdraw Request','withdraw.note':'⏳ Processing may take up to 24 hours',
+    'withdraw.history':'📜 Withdrawals History',
+    'profits.title':'📈 Profits','profits.today':"Today's Profit",'profits.days':'Investment Days',
+    'profits.total':'Total Profits','profits.remaining':'Remaining Days',
+    'profits.history':'📜 Latest Profits','profits.no_history':'No profits yet',
+    'ref.title':'🎁 Referral Earnings','ref.total':'Total Referral Earnings',
+    'ref.level_a':'🥇 Level A','ref.level_b':'🥈 Level B','ref.level_c':'🥉 Level C',
+    'ref.no_refs':'No referrals yet','ref.link_title':'🔗 Referral Link',
+    'ref.copy':'📋 Copy','ref.share':'📤 Share',
+    'admin.title':'👑 Admin Panel','admin.users':'Users','admin.active_inv':'Active Investments',
+    'admin.pending_dep':'Pending Deposits','admin.pending_wd':'Pending Withdrawals',
+    'admin.total_dep':'Total Deposits','admin.total_wd':'Total Withdrawals',
+    'admin.today_title':"📅 Today's Summary",'admin.today_profits':"Today's Profits",
+    'admin.today_dep':"Today's Deposits",'admin.today_wd':"Today's Withdrawals",'admin.today_count':'Profits Count',
+    'admin.run_profits':'⚡ Run Profits','admin.send_report':'📊 Report',
+    'admin.chart_profits':'📈 Profits — Last 30 Days','admin.chart_deposits':'💰 Deposits — Last 30 Days',
+    'admin.broadcast_title':'📢 Broadcast Message','admin.broadcast_hint':'Type the message here...',
+    'admin.broadcast_btn':'📢 Send to All','admin.export_title':'📥 Export Data',
+    'admin.export_hint':'Choose export method:',
+    'admin.export_html_title':'📊 Professional HTML Report',
+    'admin.export_html_desc':'Elegant page with colored tables and stats summary.',
+    'admin.export_html_btn':'📤 Send HTML Report',
+    'admin.export_csv_title':'📄 CSV Files (Excel/Sheets)',
+    'admin.export_csv_desc':'3 separate files.',
+    'admin.export_csv_btn':'📤 Send CSV Files',
+    'admin.pending_deps_title':'💳 Pending Deposit Requests',
+    'admin.pending_wds_title':'💸 Pending Withdrawal Requests',
+    'admin.inv_management':'📊 Investments Management',
+    'admin.channels_title':'📢 Forced Subscription Channels',
+    'admin.channels_warning':'⚠️ Bot must be Admin in the channel.',
+    'admin.channels_input':'@MyChannel or https://t.me/MyChannel',
+    'admin.channels_add':'➕ Add Channel',
+    'admin.manual_profit_title':'💰 Manual Profit','admin.manual_profit_user':'Or Telegram ID manually',
+    'admin.manual_profit_amount':'Amount','admin.manual_profit_note':'Note (optional)',
+    'admin.manual_profit_btn':'➕ Add Profit',
+    'admin.deduct_title':'➖ Deduct Balance','admin.deduct_btn':'➖ Deduct Balance',
+    'admin.settings_title':'⚙️ Settings','admin.settings_duration':'⏱️ Default Investment Duration (days)',
+    'admin.settings_min_reinvest':'💰 Min Reinvest Amount (USDT)',
+    'admin.settings_ref_a':'🥇 Referral A (%)','admin.settings_ref_b':'🥈 Referral B (%)',
+    'admin.settings_ref_c':'🥉 Referral C (%)',
+    'admin.settings_fee1':'💵 Withdrawal Fee Before 40 days (%)',
+    'admin.settings_fee2':'💵 Withdrawal Fee at Maturity (%)',
+    'admin.settings_support':'💬 Support Username (no @)',
+    'admin.settings_welcome':'🎁 Welcome Bonus (0 = disabled)',
+    'admin.settings_dep_bonus':'💰 Deposit Bonus % (to income wallet)',
+    'admin.settings_wallet':'💼 Deposit Wallet (USDT BEP20)',
+    'admin.settings_save':'💾 Save Settings','admin.levels_title':'📊 Levels',
+    'admin.levels_add':'➕ Add Level','admin.levels_name':'Level Name',
+    'admin.levels_min':'Min Amount','admin.levels_max':'Max Amount (optional)',
+    'admin.levels_daily':'Daily %','admin.levels_minwd':'Min Withdrawal',
+    'admin.levels_add_btn':'➕ Add Level','admin.users_title':'👥 Users',
+    'admin.user_edit_duration':'⏱️ Edit Duration','admin.user_delete':'🗑️ Delete Account',
+    'admin.no_data':'None',
+    'nav.home':'Home','nav.deposit':'Deposit','nav.withdraw':'Withdraw','nav.profits':'Profits',
+    'nav.referral':'Referrals','nav.admin':'Admin',
+    'modal.edit_level':'✏️ Edit Level','modal.cancel':'Cancel','modal.save':'💾 Save',
+    'force.title':'Forced Subscription',
+    'force.desc':'Please subscribe to the following channels then press verify.',
+    'force.check':'✅ I subscribed','force.auto_check':'Auto-check every 3 seconds',
+    'phone.title':'Phone Registration','phone.desc':'To secure your account, please enter your phone number.',
+    'phone.submit':'Register and Continue','phone.note':'🔒 Your number is stored securely.',
+    'toast.copied':'✅ Copied','toast.copy_fail':'Copy failed','toast.no_text':'No text',
+    'toast.unauthorized':'Unauthorized','toast.phone_invalid':'❌ Invalid phone',
+    'toast.phone_ok':'✅ Phone registered','toast.dep_sent':'✅ Request sent',
+    'toast.wd_sent':'✅ Request sent',
+    'toast.save_ok':'✅ Saved','toast.delete_ok':'✅ Deleted','toast.deleted':'✅ Deleted',
+    'toast.rejected':'Rejected','toast.approved':'✅ Approved',
+    'toast.fill_fields':'Fill in the fields','toast.invalid_image':'Choose a valid image',
+    'toast.amount_invalid':'❌ Invalid amount','toast.wallet_invalid':'❌ Invalid BEP20 address',
+    'toast.wallet_required':'❌ Enter wallet address','toast.load_error':'Load failed',
+    'toast.load_fail':'Load failed','toast.no_support':'Support unavailable',
+    'toast.ref_unavailable':'Link unavailable','toast.export_ok':'✅ Sent',
+    'toast.reinvest_ok':'✅ {amount} USDT invested successfully',
+    'confirm.delete_user':'Delete "{name}" permanently?',
+    'confirm.delete_level':'Delete level?','confirm.delete_channel':'Delete this channel?',
+    'confirm.reject_dep':'Reject? User will be notified.','confirm.broadcast':'Send to all?',
+    'confirm.run_profits':'Run profits now?',
+    'confirm.invest_stop':'Stop investment?','confirm.invest_activate':'Resume investment?',
+    'confirm.reinvest_amount':'Invest {amount} USDT from your income wallet? Continue?',
+    'alert.delete_word':'delete',
+    'alert.delete_confirm_input':'⚠️ Danger!\n\nAll user data will be deleted:\n👤 {name}\n🆔 TG ID: {tg}\n\n⚠️ This action is irreversible!\n\nTo confirm, type: delete',
+    'alert.cancelled':'❌ Cancelled','alert.reason_required':'❌ Reason required',
+    'alert.reason_prompt':'📝 Rejection reason:',
+    'alert.reinvest_prompt':'🎁 Add {amount} USDT to {name}?',
+    'alert.deduct_prompt':'⚠️ Deduct {amount} from {name}?',
+    'alert.duration_hint':'⏱️ Edit Duration\n👤 {name}\n\n{current}\n\nEnter days (1-3650):',
+    'alert.duration_current':'Current: {days} days (custom)\nLeave empty to reset.',
+    'alert.duration_default':'Currently: default duration.',
+    'alert.duration_invalid':'❌ Duration must be 1-3650 days',
+    'alert.duration_updated':'✅ Duration updated',
+    'msg.need_amount':'Enter amount and attach screenshot','msg.need_fields':'Fill in the fields',
+    'msg.below_min_reinvest':'❌ Minimum reinvest {min} USDT',
+    'msg.exceeds_total':'❌ Amount exceeds capital',
+    'msg.insufficient_balance':'❌ Insufficient balance ({balance} USDT)',
+    'msg.reinvest_processing':'⏳ Processing...',
+    'msg.dep_processing':'⏳ Preparing...',
+    'msg.broadcast_started':'📢 Started',
+    'settings_saved':'✅ Saved','loading_error':'Cannot connect to server',
+  }
+};
+
+let LANG = localStorage.getItem('investbot_lang') || 'ar';
+
+function t(key, vars){
+  vars = vars || {};
+  let s = (I18N[LANG] && I18N[LANG][key]) || (I18N['ar'][key]) || key;
+  Object.keys(vars).forEach(function(k){ s = s.split('{'+k+'}').join(vars[k]); });
+  return s;
+}
+
+function toggleLang(){
+  LANG = (LANG === 'ar') ? 'en' : 'ar';
+  localStorage.setItem('investbot_lang', LANG);
+  applyLang();
+  if (INIT){
+    api('/api/set-language', {method:'POST', body: JSON.stringify({lang: LANG})}).catch(function(){});
+  }
+}
+
+function applyLang(){
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = (LANG === 'ar') ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach(function(el){ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el){ el.placeholder = t(el.dataset.i18nPlaceholder); });
+  var flag = document.getElementById('langFlag'), txt = document.getElementById('langText');
+  if (flag) flag.textContent = (LANG === 'ar') ? '🇬🇧' : '🇸🇾';
+  if (txt) txt.textContent = (LANG === 'ar') ? 'EN' : 'ع';
+  if (typeof renderAll === 'function') try { renderAll(); } catch(e){}
+  if (typeof loadMyProfits === 'function') try { loadMyProfits(); } catch(e){}
+  if (typeof loadReferrals === 'function') try { loadReferrals(); } catch(e){}
+  if (typeof loadDeposits === 'function') try { loadDeposits(); } catch(e){}
+  if (typeof loadWithdrawals === 'function') try { loadWithdrawals(); } catch(e){}
+  if (typeof loadInvestments === 'function' && checkIsAdmin()) try { loadInvestments('all'); } catch(e){}
+}
+
+function $(id){ return document.getElementById(id); }
+function escapeHtml(v){
+  return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#039;');
+}
+function fmtLocalTime(dtStr){
+  if(!dtStr) return '';
+  try {
+    const dt = new Date(dtStr.replace(' ', 'T') + 'Z');
+    if(isNaN(dt.getTime())) return dtStr;
+    const p = n => String(n).padStart(2,'0');
+    return `${p(dt.getDate())}/${p(dt.getMonth()+1)}/${dt.getFullYear()} - ${p(dt.getHours())}:${p(dt.getMinutes())}:${p(dt.getSeconds())}`;
+  } catch(e){ return dtStr; }
+}
+function fmtLocalDate(dtStr){
+  if(!dtStr) return '';
+  try {
+    const dt = new Date(dtStr.replace(' ', 'T') + 'Z');
+    if(isNaN(dt.getTime())) return String(dtStr).slice(0,10);
+    return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
+  } catch(e){ return String(dtStr).slice(0,10); }
+}
+function toast(msg, duration=3000){
+  const el = $('toast'); if(!el) return;
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(()=>el.classList.remove('show'), duration);
+}
+async function api(path, opts={}){
+  const headers = Object.assign({'Content-Type':'application/json'}, opts.headers||{});
+  if(INIT) headers['X-Init-Data'] = INIT;
+  let res;
+  try { res = await fetch(path, Object.assign({}, opts, {headers})); }
+  catch(e){ throw new Error(t('loading_error')); }
+  let data = {};
+  try { data = await res.json(); } catch(e){}
+  if(!res.ok){
+    const errMsg = data.error || ('HTTP ' + res.status);
+    if (errMsg === 'phone_required') {
+      try { showPhoneOverlay(); } catch(e){}
+    }
+    throw new Error(errMsg);
+  }
+  return data;
+}
+function checkIsAdmin(){
+  const v = STATE && STATE.is_admin;
+  return v === true || v === 1 || (typeof v === 'string' && v.toLowerCase() === 'true');
+}
+function fmtMoney(v){ return Number(v||0).toFixed(2); }
+function getMinReinvest(){
+  const v = parseFloat(STATE.min_reinvest_amount);
+  return isNaN(v) || v <= 0 ? 20 : v;
+}
+function animateNumber(el, target){
+  if(!el) return;
+  const start = parseFloat(el.textContent) || 0, end = parseFloat(target) || 0;
+  if(Math.abs(end - start) < 0.001){ el.textContent = end.toFixed(2); return; }
+  const t0 = performance.now();
+  (function step(now){
+    const p = Math.min(1, (now - t0) / 600);
+    el.textContent = (start + (end - start) * (1 - Math.pow(1-p,3))).toFixed(2);
+    if(p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+function animateCounter(el, target){
+  if(!el) return;
+  const cur = parseInt(el.textContent) || 0, end = parseInt(target) || 0;
+  if(cur === end){ el.textContent = end; return; }
+  const t0 = performance.now();
+  (function step(now){
+    const p = Math.min(1, (now - t0) / 800);
+    el.textContent = Math.round(cur + (end - cur) * (1 - Math.pow(1-p,3)));
+    if(p < 1) requestAnimationFrame(step);
+  })(t0);
+}
+
+async function checkForceSub(manual=false){
+  try {
+    const d = await api('/api/check-subscription');
+    const overlay = $('forceSubOverlay'), appEl = $('appContent');
+    if(d.subscribed){
+      overlay.classList.remove('show');
+      clearInterval(forceSubTimer); forceSubTimer = null; return true;
+    }
+    const el = $('forceSubChannels');
+    const missing = d.missing || [];
+    if(missing.length){
+      el.innerHTML = missing.map(ch => {
+        const url = (ch.invite_link || '').replace(/'/g, "\\'");
+        return `<div class="channel-btn" onclick="openChannel('${url}')">
+          <span class="name">📢 ${escapeHtml(ch.title || ch.identifier)}</span>
+          <span class="arrow">←</span></div>`;
+      }).join('');
+    } else el.innerHTML = '<div class="muted center">—</div>';
+    overlay.classList.add('show');
+    if(appEl) appEl.style.display = 'none';
+    if(!forceSubTimer) forceSubTimer = setInterval(()=>checkForceSub(), 3000);
+    if(manual) toast('⏳...');
+    return false;
+  } catch(e){ console.error(e); return true; }
+}
+
+function openChannel(url){
+  if(!url){ toast(t('toast.ref_unavailable')); return; }
+  try {
+    if(url.startsWith('https://t.me/') || url.startsWith('tg://')){
+      if(tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+    } else if(tg && tg.openLink) tg.openLink(url);
+    else window.open(url, '_blank');
+  } catch(e){ window.open(url, '_blank'); }
+}
+
+function showPhoneOverlay(){ $('phoneRegOverlay').classList.add('show'); }
+function hidePhoneOverlay(){ $('phoneRegOverlay').classList.remove('show'); }
+
+async function submitPhoneOverlay(){
+  const phone = $('phoneInputOverlay').value.trim();
+  if(!phone || phone.length < 6){ toast(t('toast.phone_invalid')); return; }
+  try {
+    await api('/api/register', {method:'POST', body: JSON.stringify({phone})});
+    STATE.phone = phone;
+    hidePhoneOverlay();
+    toast(t('toast.phone_ok'));
+    await refreshState();
+    renderAll();
+    loadMyProfits();
+    checkSupport();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+function setPage(p){
+  if(p === 'admin' && !checkIsAdmin()){ toast(t('toast.unauthorized')); p='home'; }
+  document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active', el.id === 'page-'+p));
+  document.querySelectorAll('.nav-btn').forEach(el=>el.classList.toggle('active', el.dataset.page === p));
+  if(p === 'deposit') loadDeposits();
+  if(p === 'withdraw') loadWithdrawals();
+  if(p === 'profits') loadMyProfits();
+  if(p === 'referral') loadReferrals();
+  if(p === 'admin' && checkIsAdmin()) loadAdmin();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+async function init(){
+  try {
+    if(!localStorage.getItem('investbot_lang')){
+      try {
+        const l = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.language_code) || 'ar';
+        LANG = (l && l.toLowerCase().startsWith('en')) ? 'en' : 'ar';
+      } catch(e){}
+    }
+    const subOk = await checkForceSub();
+    if(!subOk){ $('loading').style.display = 'none'; return; }
+    const me = await api('/api/me');
+    STATE = Object.assign({}, me.user||{}, {
+      is_admin: me.is_admin, settings: me.settings||{},
+      levels: me.levels||[], deposit_wallet: me.deposit_wallet,
+      bot_username: me.bot_username, user_level: me.user_level,
+      user_min_withdrawal: me.user_min_withdrawal,
+      effective_duration: me.effective_duration,
+      min_reinvest_amount: me.min_reinvest_amount,
+      has_active_investment: me.has_active_investment
+    });
+    if(me.user && me.user.language && !localStorage.getItem('investbot_lang')){
+      LANG = me.user.language;
+    }
+    $('loading').style.display = 'none';
+    $('appContent').style.display = 'block';
+    applyLang();
+    if(!STATE.phone){
+      showPhoneOverlay();
+    } else {
+      hidePhoneOverlay();
+      renderAll(); loadMyProfits(); checkSupport();
+    }
+    setInterval(()=>{ if(document.visibilityState === 'visible' && STATE.phone){ loadMyProfits(); } }, 60000);
+  } catch(e){ $('loading').innerHTML = '❌ ' + escapeHtml(e.message); }
+}
+
+function renderAll(){
+  const u = STATE || {}, s = STATE.settings || {};
+  animateNumber($('incomeVal'), u.income_balance);
+  animateNumber($('investVal'), u.investment_amount);
+  $('totalDep').textContent = fmtMoney(u.total_deposit);
+  $('totalWd').textContent = fmtMoney(u.total_withdrawn);
+  $('refEarn').textContent = fmtMoney(u.referral_earnings);
+  $('daysActive').textContent = Number(u.investment_days || 0);
+  $('wdIncomeVal').textContent = fmtMoney(u.income_balance);
+
+  const minWd = Number(STATE.user_min_withdrawal || 5);
+  const income = Number(u.income_balance || 0);
+  const statusEl = $('incomeStatus');
+  if(income >= minWd){
+    statusEl.className = 'wallet-status status-ready';
+    statusEl.innerHTML = t('wallet.ready', {min: minWd});
+  } else {
+    statusEl.className = 'wallet-status status-waiting';
+    statusEl.innerHTML = t('wallet.need', {diff: (minWd - income).toFixed(2)});
+  }
+
+  const hasInvest = Number(u.investment_amount || 0) > 0;
+  const investCard = $('investmentCard');
+  const investProgressWrap = $('investProgressWrap');
+  if(hasInvest){ investCard.classList.remove('empty'); investProgressWrap.style.display = 'block'; }
+  else { investCard.classList.add('empty'); investProgressWrap.style.display = 'none'; }
+
+  const effDur = STATE.effective_duration || s.investment_duration_days || 90;
+  $('infoDuration').textContent = effDur;
+  $('infoFee1').textContent = s.fee_before_40 || 20;
+  $('infoFee2').textContent = s.fee_after_40 || 10;
+  $('infoBonusDesc').innerHTML = t('home.info.bonus_desc', {pct: s.deposit_bonus_percent || 5});
+  $('infoCapitalDesc').innerHTML = t('home.info.capital_desc', {min: getMinReinvest().toFixed(0)});
+
+  $('minWdInfo').textContent = (LANG === 'ar' ? 'الحد الأدنى للسحب: ' : 'Min withdrawal: ') + minWd + ' USDT';
+  const lvl = STATE.user_level;
+  if(lvl){
+    $('wdLevelInfo').innerHTML = (LANG === 'ar' ? '📊 مستواك: ' : '📊 Your level: ') +
+      '<b style="color:var(--gold);">' + escapeHtml(lvl.name) + '</b>';
+  } else {
+    $('wdLevelInfo').innerHTML = LANG === 'ar' ? '📊 لم تقم بأي إيداع بعد' : '📊 No deposits yet';
+  }
+
+  let feeNow = parseFloat(s.fee_before_40 || '20');
+  if(u.first_investment_at){
+    try {
+      const days = Math.max(0, Math.floor((Date.now() - new Date(u.first_investment_at + '+03:00').getTime()) / 86400000));
+      if(days >= 40) feeNow = parseFloat(s.fee_after_40 || '10');
+    } catch(e){}
+  }
+  $('wdFeeInfo').innerHTML = (LANG === 'ar' ? '💵 العمولة الحالية: ' : '💵 Current fee: ') +
+    '<b style="color:var(--warn);">' + feeNow + '%</b>';
+
+  $('depositWallet').textContent = STATE.deposit_wallet || '-';
+  renderLevels();
+
+  const adminTab = $('adminTab'), adminTag = $('adminTag');
+  if(checkIsAdmin()){ adminTab.style.display = 'flex'; adminTag.style.display = 'inline-block'; }
+  else { adminTab.style.display = 'none'; adminTag.style.display = 'none'; }
+}
+
+function renderLevels(){
+  const levels = STATE.levels || [];
+  const list = $('levelsList');
+  if(!levels.length){ list.innerHTML = '<div class="muted center">—</div>'; return; }
+  const amount = Number(STATE.investment_amount || 0);
+  const minWdLabel = LANG === 'ar' ? '🔓 الحد الأدنى للسحب' : '🔓 Min withdrawal';
+  list.innerHTML = levels.map(L => {
+    const min = Number(L.min_amount || 0);
+    const max = L.max_amount == null ? null : Number(L.max_amount);
+    const active = amount >= min && (max === null || amount <= max);
+    const minWd = Number(L.min_withdrawal || 5);
+    return `
+      <div class="level-row ${active ? 'is-active' : ''}">
+        <div style="flex:1;">
+          <div class="level-name">${escapeHtml(L.name)}</div>
+          <div class="level-info">
+            💰 ${min.toFixed(2)} - ${max === null ? '∞' : max.toFixed(2)} USDT
+            • ${Number(L.daily_percent || 0)}%
+          </div>
+          ${active ? '<span class="active-level-badge">✓</span>' : ''}
+        </div>
+        <div class="level-min-wd">
+          <span class="level-min-wd-label">${minWdLabel}</span>
+          <div class="level-min-wd-value">${minWd.toFixed(2)}<span class="cur">USDT</span></div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+async function checkSupport(){
+  try {
+    const d = await api('/api/support');
+    STATE.support_username = d.support_username || '';
+    $('supportCard').style.display = d.support_username ? 'block' : 'none';
+  } catch(e){}
+}
+
+function openSupport(){
+  const username = String(STATE.support_username || '').replace(/^@/, '');
+  if(!username){ toast(t('toast.no_support')); return; }
+  const url = 'https://t.me/' + username;
+  if(tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+}
+
+function openWalletModal(){
+  const balance = Number(STATE.income_balance || 0);
+  const minRA = getMinReinvest();
+  const hasActive = Number(STATE.investment_amount || 0) > 0 || STATE.has_active_investment === true;
+
+  $('walletModalBalance').textContent = fmtMoney(balance);
+  $('walletModalMinHint').textContent = minRA.toFixed(0) + ' USDT';
+  $('walletModalAmount').value = '';
+  $('walletModalAmount').placeholder = Math.min(minRA, balance || minRA).toFixed(2);
+  updateWalletPreview();
+
+  const reinBtn = $('walletReinvestBtn');
+  if (reinBtn) {
+    reinBtn.disabled = hasActive;
+    reinBtn.style.opacity = hasActive ? '0.45' : '';
+    reinBtn.style.cursor = hasActive ? 'not-allowed' : '';
+  }
+  const warn = $('walletActiveWarn');
+  if (warn) warn.style.display = hasActive ? 'block' : 'none';
+
+  $('walletModal').classList.add('show');
+  setTimeout(()=>$('walletModalAmount').focus(), 150);
+}
+
+function closeWalletModal(){ $('walletModal').classList.remove('show'); }
+
+function updateWalletPreview(){
+  const balance = Number(STATE.income_balance || 0);
+  let amt = parseFloat($('walletModalAmount').value);
+  if(isNaN(amt) || amt < 0) amt = 0;
+  if(amt > balance) amt = balance;
+  const remaining = Math.max(0, balance - amt);
+  $('walletPreviewReinvest').textContent = amt.toFixed(2);
+  $('walletPreviewRemaining').textContent = remaining.toFixed(2);
+}
+
+async function walletDoReinvest(){
+  if (Number(STATE.investment_amount || 0) > 0 || STATE.has_active_investment === true) {
+    toast(t('wallet.cant_reinvest_active'), 4000);
+    return;
+  }
+  const minRA = getMinReinvest();
+  const balance = Number(STATE.income_balance || 0);
+  let amt = parseFloat($('walletModalAmount').value);
+  if(isNaN(amt) || amt <= 0){ toast(t('toast.amount_invalid')); return; }
+  if(amt < minRA){ toast(t('msg.below_min_reinvest', {min: minRA.toFixed(0)}), 4500); return; }
+  if(amt > balance){ toast(t('msg.insufficient_balance', {balance: fmtMoney(balance)}), 4500); return; }
+  if(!confirm(t('confirm.reinvest_amount', {amount: amt.toFixed(2)}))) return;
+  try {
+    toast(t('msg.reinvest_processing'));
+    await api('/api/reinvest', {method:'POST', body: JSON.stringify({amount: amt})});
+    closeWalletModal();
+    toast(t('toast.reinvest_ok', {amount: amt.toFixed(2)}), 4000);
+    await refreshState();
+    loadMyProfits();
+  } catch(e){
+    const msg = (e.message || '').toLowerCase();
+    if (msg.includes('has_active') || msg.includes('active')) {
+      toast(t('wallet.cant_reinvest_active'), 4500);
+    } else {
+      toast('❌ ' + e.message, 4000);
+    }
+  }
+}
+
+async function refreshState(){
+  try {
+    const me = await api('/api/me');
+    STATE = Object.assign({}, me.user||{}, {
+      is_admin: me.is_admin, settings: me.settings||{},
+      levels: me.levels||[], deposit_wallet: me.deposit_wallet,
+      bot_username: me.bot_username, user_level: me.user_level,
+      user_min_withdrawal: me.user_min_withdrawal,
+      effective_duration: me.effective_duration,
+      min_reinvest_amount: me.min_reinvest_amount,
+      has_active_investment: me.has_active_investment
+    });
+    renderAll();
+  } catch(e){ console.error(e); }
+}
+
+async function loadDeposits(){
+  try {
+    const d = await api('/api/deposits');
+    const list = $('depositsList');
+    if(!d || !d.length){ list.innerHTML = '<div class="muted center">'+t('deposit.no_history')+'</div>'; return; }
+    const okLbl = LANG === 'ar' ? '✅ مقبول' : '✅ Approved';
+    const noLbl = LANG === 'ar' ? '❌ مرفوض' : '❌ Rejected';
+    const pendLbl = LANG === 'ar' ? '⏳ قيد المراجعة' : '⏳ Pending';
+    list.innerHTML = d.map(x => `
+      <div class="list-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <b>${fmtMoney(x.amount)} USDT</b>
+          <span style="font-size:11px;padding:3px 9px;border-radius:999px;
+            ${x.status==='approved'?'background:rgba(16,185,129,.15);color:#6ee7b7;':
+            x.status==='rejected'?'background:rgba(239,68,68,.15);color:#fca5a5;':
+            'background:rgba(245,158,11,.15);color:#fcd34d;'}">
+            ${x.status==='approved'?okLbl:x.status==='rejected'?noLbl:pendLbl}
+          </span>
+        </div>
+        <div class="muted" style="font-size:10px;margin-top:5px;">${fmtLocalTime(x.created_at)}</div>
+      </div>`).join('');
+  } catch(e){ $('depositsList').innerHTML = '<div class="muted center">'+t('toast.load_error')+'</div>'; }
+}
+
+function compressDepositImage(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('read'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('img'));
+      img.onload = () => {
+        const max = 1600;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/jpeg', 0.82));
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+document.addEventListener('change', function(e){
+  if(e.target && e.target.id === 'depScreenshot'){
+    const f = e.target.files[0];
+    const p = $('depScreenshotPreview');
+    if(p) p.textContent = f ? '📷 ' + f.name : t('deposit.photo_hint');
+  }
+});
+
+async function submitDeposit(){
+  const amount = parseFloat($('depAmount').value);
+  const file = $('depScreenshot').files[0];
+  if(!amount || !file){ toast(t('msg.need_amount')); return; }
+  if(!file.type.startsWith('image/')){ toast(t('toast.invalid_image')); return; }
+  try {
+    toast(t('msg.dep_processing'));
+    const screenshot = await compressDepositImage(file);
+    await api('/api/deposits', {method:'POST', body: JSON.stringify({amount, screenshot})});
+    toast(t('toast.dep_sent'));
+    $('depAmount').value = ''; $('depScreenshot').value = '';
+    $('depScreenshotPreview').textContent = t('deposit.photo_hint');
+    loadDeposits();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+async function loadWithdrawals(){
+  try {
+    const d = await api('/api/withdrawals');
+    const list = $('withdrawalsList');
+    if(!d || !d.length){ list.innerHTML = '<div class="muted center">'+t('deposit.no_history')+'</div>'; return; }
+    const wdLbl = LANG === 'ar' ? '💸 سحب' : '💸 Withdrawal';
+    const feeLbl = LANG === 'ar' ? 'العمولة' : 'Fee';
+    const netLbl = LANG === 'ar' ? 'الصافي' : 'Net';
+    const okLbl = LANG === 'ar' ? '✅ مقبول' : '✅ Approved';
+    const noLbl = LANG === 'ar' ? '❌ مرفوض' : '❌ Rejected';
+    const pendLbl = LANG === 'ar' ? '⏳ قيد المراجعة' : '⏳ Pending';
+    list.innerHTML = d.map(x => `
+      <div class="list-item">
+        <div style="display:flex;justify-content:space-between;gap:8px;">
+          <b>${wdLbl}: ${fmtMoney(x.amount)} USDT</b>
+          <span style="font-size:11px;padding:3px 9px;border-radius:999px;
+            ${x.status==='approved'?'background:rgba(16,185,129,.15);color:#6ee7b7;':
+            x.status==='rejected'?'background:rgba(239,68,68,.15);color:#fca5a5;':
+            'background:rgba(245,158,11,.15);color:#fcd34d;'}">
+            ${x.status==='approved'?okLbl:x.status==='rejected'?noLbl:pendLbl}
+          </span>
+        </div>
+        <div class="muted" style="font-size:10px;margin-top:5px;">
+          ${feeLbl}: ${fmtMoney(x.fee)} (${x.fee_percent}%) — ${netLbl}: ${fmtMoney(x.net_amount)}
+        </div>
+        <div class="muted" style="font-size:10px;word-break:break-all;">→ ${escapeHtml(x.wallet_address||'-')}</div>
+        ${x.reject_reason ? `<div class="muted" style="color:var(--danger);margin-top:4px;font-size:11px;">📝 ${escapeHtml(x.reject_reason)}</div>` : ''}
+        <div class="muted" style="font-size:10px;margin-top:5px;">${fmtLocalTime(x.created_at)}</div>
+      </div>`).join('');
+  } catch(e){ $('withdrawalsList').innerHTML = '<div class="muted center">'+t('toast.load_error')+'</div>'; }
+}
+
+async function submitWithdrawal(){
+  const amount = parseFloat($('wdAmount').value);
+  const wallet = $('wdWallet').value.trim();
+  if(!amount || !wallet){ toast(t('msg.need_fields')); return; }
+  try {
+    await api('/api/withdrawals', {method:'POST', body: JSON.stringify({amount, wallet})});
+    toast(t('toast.wd_sent'));
+    $('wdAmount').value = ''; $('wdWallet').value = '';
+    await refreshState(); loadWithdrawals();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+async function loadMyProfits(){
+  try {
+    const d = await api('/api/my-profits');
+    const s = d.summary || {};
+    $('todayProfit').textContent = fmtMoney(s.today_earned);
+    $('profitDays').textContent = Number(s.investment_days || 0);
+    $('totalProfits').textContent = fmtMoney(s.total_earned);
+    const hasInvest = Number(STATE.investment_amount || 0) > 0;
+    const duration = parseInt(s.duration_days || STATE.effective_duration || STATE.settings.investment_duration_days || '90');
+    const daysInvested = Number(s.investment_days || 0);
+    const remain = Math.max(0, Number(s.recovery_days_remaining || 0));
+    if(hasInvest){
+      $('hpRecovery').textContent = remain;
+      animateCounter($('investElapsed'), daysInvested);
+      animateCounter($('remainDays'), remain);
+      const progress = Math.min(100, Math.round((daysInvested / duration) * 100));
+      $('investProgress').style.width = progress + '%';
+    }
+    $('daysActive').textContent = daysInvested;
+
+    const list = $('profitsList');
+    const items = d.history || [];
+    if(!items.length){ list.innerHTML = '<div class="muted center">'+t('profits.no_history')+'</div>'; return; }
+    list.innerHTML = items.map(x => {
+      const isBonus = (x.investment_id === null || x.investment_id === undefined);
+      const isDeduct = isBonus && x.amount < 0;
+      let detail, color;
+      if(isDeduct){ detail = LANG === 'ar' ? '💸 خصم' : '💸 Deduct'; color = 'var(--danger)'; }
+      else if(isBonus){ detail = LANG === 'ar' ? '🎁 مكافأة / إحالة' : '🎁 Bonus / Referral'; color = 'var(--gold)'; }
+      else {
+        detail = (LANG === 'ar' ? '📈 استثمار: ' : '📈 Investment: ') +
+          fmtMoney(x.investment_amount) + ' × ' + (x.daily_percent||0) + '%';
+        color = 'var(--green2)';
+      }
+      const sign = x.amount >= 0 ? '+' : '';
+      return `
+        <div class="list-item">
+          <div style="display:flex;justify-content:space-between;gap:8px;">
+            <b style="color:${color};">${sign}${fmtMoney(x.amount)}</b>
+            <span class="muted" style="font-size:11px;">${escapeHtml(x.profit_date||'')}</span>
+          </div>
+          <div class="muted" style="font-size:10.5px;margin-top:4px;">${detail}</div>
+        </div>`;
+    }).join('');
+  } catch(e){ console.error(e); }
+}
+
+async function loadReferrals(){
+  try {
+    const d = await api('/api/referrals');
+    $('refTotal').textContent = fmtMoney(d.total_earnings);
+    $('refLink').value = d.link || '-';
+    const noneLbl = LANG === 'ar' ? 'لا يوجد' : 'None';
+    const depLbl = LANG === 'ar' ? '✅ أودع' : '✅ Deposited';
+    const noDepLbl = LANG === 'ar' ? '⏳ لم يودع' : '⏳ Not deposited';
+    function renderList(list){
+      if(!list || !list.length) return '<div class="muted center">'+noneLbl+'</div>';
+      return list.map(x => {
+        const name = (x.first_name || (LANG === 'ar' ? 'مستخدم' : 'User')).trim();
+        const uname = x.username ? '@' + x.username : '';
+        const hasDep = x.has_deposited === 1 || x.has_deposited === true;
+        const badge = hasDep
+          ? `<span style="padding:3px 9px;border-radius:8px;font-size:10px;font-weight:700;background:rgba(16,185,129,.15);color:#6ee7b7;border:1px solid rgba(16,185,129,.4);">${depLbl}</span>`
+          : `<span style="padding:3px 9px;border-radius:8px;font-size:10px;font-weight:700;background:rgba(245,158,11,.15);color:#fcd34d;border:1px solid rgba(245,158,11,.4);">${noDepLbl}</span>`;
+        return `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);">
+            <div style="flex:1;min-width:0;">
+              <div style="font-weight:700;font-size:12px;">👤 ${escapeHtml(name)}
+                <span class="muted" style="font-weight:400;">${escapeHtml(uname)}</span></div>
+              ${hasDep ? `<div class="muted" style="font-size:10px;color:#6ee7b7;">💰 ${fmtMoney(x.total_deposit)} USDT</div>` : ''}
+            </div>
+            <div>${badge}</div>
+          </div>`;
+      }).join('');
+    }
+    $('refA').innerHTML = renderList(d.list_a);
+    $('refB').innerHTML = renderList(d.list_b);
+    $('refC').innerHTML = renderList(d.list_c);
+  } catch(e){ console.error(e); }
+}
+
+function copyText(text){
+  if(!text){ toast(t('toast.no_text')); return; }
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(text).then(()=>toast(t('toast.copied'))).catch(()=>fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); toast(t('toast.copied')); }
+  catch(e){ toast(t('toast.copy_fail')); }
+  ta.remove();
+}
+function copyWallet(){ copyText(STATE.deposit_wallet || ''); }
+function copyRef(){ copyText($('refLink').value || ''); }
+function shareRef(){
+  const link = $('refLink').value;
+  if(!link || link === '-'){ toast(t('toast.ref_unavailable')); return; }
+  const text = (LANG === 'ar' ? 'انضم عبر رابط الإحالة:\n' : 'Join via referral link:\n') + link;
+  const url = 'https://t.me/share/url?url=' + encodeURIComponent(link) + '&text=' + encodeURIComponent(text);
+  if(tg && tg.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
+}
+
+async function loadAdmin(){
+  if(!checkIsAdmin()){ setPage('home'); return; }
+  try {
+    const st = await api('/api/admin/stats');
+    $('admUsers').textContent = st.users;
+    $('admActiveInv').textContent = st.active_investments;
+    $('admPendingDep').textContent = st.deposits_pending;
+    $('admPendingWd').textContent = st.withdrawals_pending;
+    $('admTotalDep').textContent = fmtMoney(st.total_deposit);
+    $('admTotalWd').textContent = fmtMoney(st.total_withdrawn);
+
+    const td = await api('/api/admin/today-stats');
+    $('tdProf').textContent = fmtMoney(td.profit_total);
+    $('tdProfCnt').textContent = td.profit_count;
+    $('tdDep').textContent = fmtMoney(td.deposit_total);
+    $('tdWd').textContent = fmtMoney(td.withdrawal_total);
+
+    const d = await api('/api/admin/deposits');
+    const okLbl = LANG === 'ar' ? '✅ موافقة' : '✅ Approve';
+    const noLbl = LANG === 'ar' ? '❌ رفض' : '❌ Reject';
+    const noneLbl = LANG === 'ar' ? 'لا توجد' : 'None';
+    $('admDeposits').innerHTML = d.length ? d.map(x => `
+      <div class="list-item">
+        <div class="row"><b>${x.amount} USDT</b>
+          <span>${escapeHtml(x.first_name||'')} (@${escapeHtml(x.username||'-')})</span></div>
+        <div class="muted" style="font-size:10px;margin-top:4px;">${fmtLocalTime(x.created_at)}</div>
+        <div style="margin-top:8px">
+          <button class="btn small success" onclick="approveDep(${x.id})">${okLbl}</button>
+          <button class="btn small danger" onclick="rejectDep(${x.id})">${noLbl}</button>
+        </div>
+      </div>`).join('') : `<div class="muted center">${noneLbl}</div>`;
+
+    const w = await api('/api/admin/withdrawals');
+    $('admWithdrawals').innerHTML = w.length ? w.map(x => `
+      <div class="list-item">
+        <div class="row"><b>💸 ${x.amount} USDT</b>
+          <span>${escapeHtml(x.first_name||'')}</span></div>
+        <div class="muted" style="font-size:11px;">${LANG === 'ar' ? 'العمولة' : 'Fee'} ${x.fee_percent}% = ${fmtMoney(x.fee)} — ${LANG === 'ar' ? 'الصافي' : 'Net'} ${fmtMoney(x.net_amount)}</div>
+        <div class="muted" style="font-size:10px;word-break:break-all;">→ ${escapeHtml(x.wallet_address||'')}</div>
+        <div class="muted" style="font-size:10px;margin-top:4px;">${fmtLocalTime(x.created_at)}</div>
+        <div style="margin-top:8px">
+          <button class="btn small success" onclick="approveWd(${x.id})">${okLbl}</button>
+          <button class="btn small danger" onclick="rejectWd(${x.id})">${noLbl}</button>
+        </div>
+      </div>`).join('') : `<div class="muted center">${noneLbl}</div>`;
+
+    const s = await api('/api/admin/settings');
+    $('sDuration').value = s.settings.investment_duration_days || '90';
+    $('sMinReinvest').value = s.settings.min_reinvest_amount || '20';
+    $('sRefA').value = s.settings.referral_percent_a || '10';
+    $('sRefB').value = s.settings.referral_percent_b || '3';
+    $('sRefC').value = s.settings.referral_percent_c || '2';
+    $('sF1').value = s.settings.fee_before_40;
+    $('sF2').value = s.settings.fee_after_40;
+    $('sSupport').value = s.settings.support_username || '';
+    $('sWelcomeBonus').value = s.settings.welcome_bonus || '0';
+    $('sDepositBonus').value = s.settings.deposit_bonus_percent || '5';
+    $('sDepositWallet').value = s.settings.deposit_wallet || '';
+
+    const minWdLabel = LANG === 'ar' ? '📤 سحب من:' : '📤 Min WD:';
+    $('admLevels').innerHTML = s.levels.map(L => `
+      <div class="level-row">
+        <div style="flex:1;">
+          <b>${escapeHtml(L.name)}</b>
+          <div class="muted" style="font-size:11px;margin-top:3px;">
+            📥 ${L.min_amount} - ${L.max_amount||'∞'} USDT × ${L.daily_percent}%
+          </div>
+          <div class="muted" style="font-size:11px;">
+            ${minWdLabel} <b style="color:var(--gold);">${L.min_withdrawal||5} USDT</b>
+          </div>
+        </div>
+        <div style="display:flex;gap:4px;flex-direction:column;">
+          <button class="btn small secondary" onclick="editLevel(${L.id})" style="padding:6px 11px;">✏️</button>
+          <button class="btn small danger" onclick="delLevel(${L.id})" style="padding:6px 11px;">🗑️</button>
+        </div>
+      </div>`).join('');
+
+    const users = await api('/api/admin/users');
+    const durLbl = LANG === 'ar' ? '⏱️ مدة الاستثمار:' : '⏱️ Duration:';
+    const customLbl = LANG === 'ar' ? 'يوم (خاصة)' : 'days (custom)';
+    const defaultLbl = LANG === 'ar' ? 'يوم (افتراضية)' : 'days (default)';
+    const editDurLbl = LANG === 'ar' ? '⏱️ تعديل المدة' : '⏱️ Edit Duration';
+    const delLbl = LANG === 'ar' ? '🗑️ حذف الحساب' : '🗑️ Delete';
+    $('admUserList').innerHTML = users.map(u => {
+      const customDur = u.custom_duration_days
+        ? `${u.custom_duration_days} ${customLbl}`
+        : `${s.settings.investment_duration_days || 90} ${defaultLbl}`;
+      const safeName = escapeHtml(u.first_name||'').replace(/'/g,"\\'");
+      const isCustom = !!u.custom_duration_days;
+      return `
+        <div class="list-item">
+          <div class="row"><b>${escapeHtml(u.first_name||'')}</b>
+            <span class="muted">${escapeHtml(u.phone||'—')}</span></div>
+          <div class="muted" style="font-size:11px;">
+            ID: ${u.telegram_id} | 💰 ${fmtMoney(u.income_balance)} | 📊 ${fmtMoney(u.investment_amount)}
+          </div>
+          <div class="muted" style="font-size:10.5px;margin-top:4px;">
+            ${durLbl} <b style="color:${isCustom ? 'var(--gold)' : 'var(--green2)'};">${customDur}</b>
+          </div>
+          <div class="muted" style="font-size:10px;margin-top:4px;color:var(--gold);">
+            📅 ${fmtLocalTime(u.created_at)}
+          </div>
+          <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn small secondary" onclick="editUserDuration(${u.id}, '${safeName}', ${u.custom_duration_days ?? 'null'})" style="padding:7px 12px;font-size:11px;">${editDurLbl}</button>
+            <button class="btn small danger" onclick="deleteUserConfirm(${u.id}, '${safeName}', ${u.telegram_id})" style="padding:7px 12px;font-size:11px;">${delLbl}</button>
+          </div>
+        </div>`;
+    }).join('') || `<div class="muted center">${noneLbl}</div>`;
+
+    const selectPlaceholder = LANG === 'ar' ? '-- اختر مستخدم --' : '-- Select user --';
+    $('mpUserSelect').innerHTML = `<option value="">${selectPlaceholder}</option>` +
+      users.map(u => `<option value="${u.id}" data-tg="${u.telegram_id}">${escapeHtml(u.first_name||'')} — TG: ${u.telegram_id} — 💰 ${fmtMoney(u.income_balance)}</option>`).join('');
+    $('dbUserSelect').innerHTML = `<option value="">${selectPlaceholder}</option>` +
+      users.map(u => `<option value="${u.id}" data-tg="${u.telegram_id}" data-balance="${u.income_balance||0}">${escapeHtml(u.first_name||'')} — TG: ${u.telegram_id} — 💰 ${fmtMoney(u.income_balance)}</option>`).join('');
+
+    const profitsData = await api('/api/admin/chart/profits');
+    const depositsData = await api('/api/admin/chart/deposits');
+    renderProfitChart(profitsData);
+    renderDepositChart(depositsData);
+
+    loadInvestments('all');
+    loadChannels();
+  } catch(e){ console.error(e); toast(t('toast.load_fail')); }
+}
+
+async function editUserDuration(uid, name, current){
+  const currentTxt = current
+    ? t('alert.duration_current', {days: current})
+    : t('alert.duration_default');
+  const input = prompt(t('alert.duration_hint', {name, current: currentTxt}), current || '');
+  if(input === null) return;
+  const trimmed = String(input).trim();
+  try {
+    const body = {days: trimmed === '' ? null : parseInt(trimmed)};
+    if(trimmed !== '' && (isNaN(body.days) || body.days < 1 || body.days > 3650)){
+      toast(t('alert.duration_invalid')); return;
+    }
+    await api(`/api/admin/users/${uid}/duration`, {method:'POST', body: JSON.stringify(body)});
+    toast(t('alert.duration_updated'));
+    loadAdmin();
+  } catch(e){ toast('❌ ' + e.message, 4000); }
+}
+
+function renderProfitChart(data){
+  const ctx = document.getElementById('profitChart'); if(!ctx) return;
+  if(profitChartInstance) profitChartInstance.destroy();
+  profitChartInstance = new Chart(ctx, {
+    type: 'line',
+    data: { labels: data.map(x => x.date.slice(5)),
+      datasets: [{ label: 'USDT', data: data.map(x => x.total), borderColor: '#e5b93a',
+        backgroundColor: 'rgba(229,185,58,0.15)', fill: true, tension: 0.3, pointRadius: 2 }] },
+    options: { responsive: true, plugins: { legend: { display: false } },
+      scales: { x: { ticks: { color:'#7f95ad', font:{size:9} }, grid: { display:false } },
+        y: { ticks: { color:'#7f95ad', font:{size:9} }, grid: { color:'#1e2d3d' } } } }
+  });
+}
+function renderDepositChart(data){
+  const ctx = document.getElementById('depositChart'); if(!ctx) return;
+  if(depositChartInstance) depositChartInstance.destroy();
+  depositChartInstance = new Chart(ctx, {
+    type: 'bar',
+    data: { labels: data.map(x => x.date.slice(5)),
+      datasets: [{ label: 'USDT', data: data.map(x => x.total), backgroundColor: '#3b82f6' }] },
+    options: { responsive: true, plugins: { legend: { display: false } },
+      scales: { x: { ticks: { color:'#7f95ad', font:{size:9} }, grid: { display:false } },
+        y: { ticks: { color:'#7f95ad', font:{size:9} }, grid: { color:'#1e2d3d' } } } }
+  });
+}
+
+async function approveDep(id){
+  const amt = prompt(LANG === 'ar' ? 'تأكيد المبلغ (اتركه فارغاً للمبلغ الأصلي):' : 'Confirm amount (empty = original):');
+  try {
+    await api(`/api/admin/deposits/${id}/approve`, {method:'POST', body: JSON.stringify({amount: amt})});
+    toast(t('toast.approved')); loadAdmin();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+async function rejectDep(id){
+  if(!confirm(t('confirm.reject_dep'))) return;
+  try {
+    await api(`/api/admin/deposits/${id}/reject`, {method:'POST'});
+    toast(t('toast.rejected')); loadAdmin();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+async function approveWd(id){
+  try {
+    await api(`/api/admin/withdrawals/${id}/approve`, {method:'POST'});
+    toast(t('toast.approved')); loadAdmin();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+async function rejectWd(id){
+  const reason = prompt(t('alert.reason_prompt'));
+  if(reason === null) return;
+  if(!reason.trim()){ toast(t('alert.reason_required')); return; }
+  try {
+    await api(`/api/admin/withdrawals/${id}/reject`, {method:'POST', body: JSON.stringify({reason: reason.trim()})});
+    toast(t('toast.rejected')); loadAdmin();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+async function deleteUserConfirm(internalId, userName, tgId){
+  const t1 = prompt(t('alert.delete_confirm_input', {name: userName, tg: tgId}));
+  if(t1 === null) return;
+  if(t1.trim() !== t('alert.delete_word')){ toast(t('alert.cancelled')); return; }
+  if(!confirm(t('confirm.delete_user', {name: userName}))) return;
+  try {
+    await api(`/api/admin/delete-user/${internalId}`, {method:'POST'});
+    toast(t('toast.deleted')); loadAdmin();
+  } catch(e){ toast('❌ ' + e.message, 4000); }
+}
+
+async function saveSettings(){
+  const dur = parseInt($('sDuration').value);
+  if(isNaN(dur) || dur < 1 || dur > 3650){ toast(t('alert.duration_invalid')); return; }
+  const minRA = parseFloat($('sMinReinvest').value);
+  if(isNaN(minRA) || minRA < 1){ toast(t('toast.amount_invalid')); return; }
+  const depositBonus = parseFloat($('sDepositBonus').value) || 0;
+  if(depositBonus < 0 || depositBonus > 100){ toast(t('toast.amount_invalid')); return; }
+  try {
+    await api('/api/admin/settings', {method:'POST', body: JSON.stringify({
+      referral_percent_a: $('sRefA').value, referral_percent_b: $('sRefB').value,
+      referral_percent_c: $('sRefC').value,
+      fee_before_40: $('sF1').value, fee_after_40: $('sF2').value,
+      support_username: $('sSupport').value.trim(),
+      investment_duration_days: dur, min_reinvest_amount: minRA,
+      welcome_bonus: parseFloat($('sWelcomeBonus').value) || 0,
+      deposit_bonus_percent: depositBonus,
+      deposit_wallet: $('sDepositWallet').value.trim()
+    })});
+    STATE.settings.investment_duration_days = String(dur);
+    STATE.settings.min_reinvest_amount = String(minRA);
+    STATE.settings.deposit_bonus_percent = String(depositBonus);
+    STATE.deposit_wallet = $('sDepositWallet').value.trim();
+    STATE.min_reinvest_amount = minRA;
+    toast(t('toast.save_ok'));
+    loadAdmin(); checkSupport();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+async function addLevel(){
+  const b = {
+    name: $('lvlName').value.trim(), min_amount: $('lvlMin').value,
+    max_amount: $('lvlMax').value || null, daily_percent: $('lvlDaily').value,
+    min_withdrawal: $('lvlMinWd').value || 5
+  };
+  if(!b.name || !b.min_amount || !b.daily_percent){ toast(t('msg.need_fields')); return; }
+  try {
+    await api('/api/admin/levels', {method:'POST', body: JSON.stringify(b)});
+    toast(t('toast.save_ok'));
+    $('lvlName').value = ''; $('lvlMin').value = ''; $('lvlMax').value = '';
+    $('lvlDaily').value = ''; $('lvlMinWd').value = '';
+    loadAdmin();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+async function delLevel(id){
+  if(!confirm(t('confirm.delete_level'))) return;
+  try { await api(`/api/admin/levels/${id}`, {method:'DELETE'}); toast(t('toast.deleted')); loadAdmin(); }
+  catch(e){ toast('❌ ' + e.message); }
+}
+async function editLevel(id){
+  try {
+    const s = await api('/api/admin/settings');
+    const L = s.levels.find(x => x.id === id);
+    if(!L){ toast(t('toast.load_fail')); return; }
+    $('editLevelId').value = L.id; $('editLevelName').value = L.name || '';
+    $('editLevelMin').value = L.min_amount; $('editLevelMax').value = L.max_amount || '';
+    $('editLevelDaily').value = L.daily_percent; $('editLevelMinWd').value = L.min_withdrawal || 5;
+    $('levelModal').classList.add('show');
+  } catch(e){ toast(t('toast.load_fail')); }
+}
+function closeLevelModal(){ $('levelModal').classList.remove('show'); }
+async function saveLevelEdit(){
+  const id = parseInt($('editLevelId').value);
+  const name = $('editLevelName').value.trim();
+  const min_amount = parseFloat($('editLevelMin').value);
+  const maxRaw = $('editLevelMax').value.trim();
+  const max_amount = maxRaw === '' ? null : parseFloat(maxRaw);
+  const daily_percent = parseFloat($('editLevelDaily').value);
+  const min_withdrawal = parseFloat($('editLevelMinWd').value);
+  if(!name){ toast(t('msg.need_fields')); return; }
+  try {
+    await api(`/api/admin/levels/${id}`, {method:'PUT', body: JSON.stringify({name, min_amount, max_amount, daily_percent, min_withdrawal})});
+    toast(t('toast.save_ok')); closeLevelModal(); loadAdmin();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+async function loadInvestments(status='all'){
+  if(!checkIsAdmin()) return;
+  try {
+    const q = status === 'all' ? '' : '?status=' + status;
+    const d = await api('/api/admin/investments' + q);
+    $('invTotal').textContent = d.stats.total;
+    $('invActive').textContent = d.stats.active;
+    $('invStopped').textContent = d.stats.stopped;
+    $('invMatured').textContent = d.stats.matured || 0;
+    $('invAmount').textContent = fmtMoney(d.stats.active_amount);
+    const el = $('admInvestments');
+    const globalDuration = d.duration_days || 90;
+    if(!d.investments.length){ el.innerHTML = '<div class="muted center">'+t('admin.no_data')+'</div>'; return; }
+    el.innerHTML = d.investments.map(inv => {
+      const invDuration = inv.effective_duration || globalDuration;
+      const profitDays = parseInt(inv.profit_days || 0);
+      const elapsed = profitDays;
+      const remaining = Math.max(0, invDuration - profitDays);
+      const isActive = inv.is_active === 1;
+      const status = inv.status || '';
+      let badge;
+      if(status === 'matured'){
+        badge = `<span style="padding:3px 9px;border-radius:999px;font-size:10px;background:rgba(229,185,58,.18);color:#f7d569;">${LANG === 'ar' ? '🎉 منتهي' : '🎉 Matured'}</span>`;
+      } else if(status === 'reinvested'){
+        badge = `<span style="padding:3px 9px;border-radius:999px;font-size:10px;background:rgba(16,185,129,.15);color:#6ee7b7;">${LANG === 'ar' ? '♻️ أُعيد استثماره' : '♻️ Reinvested'}</span>`;
+      } else if(status === 'withdrawn'){
+        badge = `<span style="padding:3px 9px;border-radius:999px;font-size:10px;background:rgba(16,185,129,.15);color:#6ee7b7;">${LANG === 'ar' ? '✅ مسحوب' : '✅ Withdrawn'}</span>`;
+      } else if(isActive){
+        badge = `<span style="padding:3px 9px;border-radius:999px;font-size:10px;background:rgba(16,185,129,.15);color:#6ee7b7;">${LANG === 'ar' ? 'نشط' : 'Active'}</span>`;
+      } else {
+        badge = `<span style="padding:3px 9px;border-radius:999px;font-size:10px;background:rgba(239,68,68,.15);color:#fca5a5;">${LANG === 'ar' ? 'موقوف' : 'Stopped'}</span>`;
+      }
+      const btn = isActive
+        ? `<button class="btn small danger" onclick="stopInvestment(${inv.id})">${LANG === 'ar' ? '⏸️ إيقاف' : '⏸️ Stop'}</button>
+           <button class="btn small gold" onclick="forceMature(${inv.id})">${LANG === 'ar' ? '🎉 إجبار الانتهاء' : '🎉 Force Mature'}</button>`
+        : (status === 'stopped'
+            ? `<button class="btn small success" onclick="activateInvestment(${inv.id})">${LANG === 'ar' ? '▶️ تشغيل' : '▶️ Resume'}</button>`
+            : '');
+      return `
+        <div class="list-item">
+          <div class="row"><b>${escapeHtml(inv.first_name||'')}</b>${badge}</div>
+          <div class="muted" style="font-size:11.5px;margin-top:5px;">
+            💰 ${fmtMoney(inv.amount)} USDT × ${inv.daily_percent}%
+          </div>
+          <div class="muted" style="font-size:11px;">
+            📅 ${fmtLocalDate(inv.started_at)} | ${LANG === 'ar' ? 'مضى' : 'Elapsed'} ${elapsed} | ${LANG === 'ar' ? 'بقي' : 'Left'} <b style="color:#f7d569;">${remaining}</b> ${LANG === 'ar' ? 'يوم' : 'd'} (${invDuration})
+          </div>
+          ${btn ? `<div style="margin-top:8px;">${btn}</div>` : ''}
+        </div>`;
+    }).join('');
+  } catch(e){ console.error(e); toast(t('toast.load_fail')); }
+}
+async function stopInvestment(id){
+  if(!confirm(t('confirm.invest_stop'))) return;
+  try { await api(`/api/admin/investments/${id}/stop`, {method:'POST'}); toast(t('toast.save_ok')); loadInvestments(); }
+  catch(e){ toast('❌ ' + e.message); }
+}
+async function activateInvestment(id){
+  if(!confirm(t('confirm.invest_activate'))) return;
+  try { await api(`/api/admin/investments/${id}/activate`, {method:'POST'}); toast(t('toast.save_ok')); loadInvestments(); }
+  catch(e){ toast('❌ ' + e.message); }
+}
+async function forceMature(id){
+  if(!confirm(LANG === 'ar' ? '⚠️ إجبار الاستثمار على الانتهاء الآن؟\n\nسيُعاد رأس المال إلى محفظة الدخل تلقائياً.' : '⚠️ Force mature this investment now?\n\nCapital will be returned to income wallet.')) return;
+  try {
+    await api(`/api/admin/investments/${id}/force-mature`, {method:'POST'});
+    toast(LANG === 'ar' ? '🎉 تم' : '🎉 Done');
+    loadInvestments();
+  } catch(e){ toast('❌ ' + e.message); }
+}
+
+async function loadChannels(){
+  if(!checkIsAdmin()) return;
+  try {
+    const channels = await api('/api/admin/channels');
+    const el = $('channelsList');
+    if(!channels.length){ el.innerHTML = '<div class="muted center">'+t('admin.no_data')+'</div>'; return; }
+    el.innerHTML = channels.map(ch => `
+      <div class="channel-card">
+        <div class="channel-icon">📢</div>
+        <div class="channel-info">
+          <div class="channel-title">${escapeHtml(ch.title || ch.identifier)} ✓</div>
+          <div class="channel-meta">🆔 ${escapeHtml(ch.identifier)}</div>
+          ${ch.invite_link ? `<div class="channel-meta">🔗 ${escapeHtml(ch.invite_link)}</div>` : ''}
+        </div>
+        <div class="channel-actions">
+          ${ch.invite_link ? `<button class="channel-btn-sm copy" onclick="copyText('${escapeHtml(ch.invite_link).replace(/'/g,"\\'")}')">📋</button>` : ''}
+          <button class="channel-btn-sm del" onclick="deleteChannel(${ch.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  } catch(e){ console.error(e); }
+}
+async function addChannel(){
+  const identifier = $('chIdentifier').value.trim();
+  if(!identifier){ toast(t('msg.need_fields')); return; }
+  try {
+    const r = await api('/api/admin/channels', {method:'POST', body: JSON.stringify({identifier})});
+    toast('✅ ' + (r.title || r.identifier), 3500);
+    $('chIdentifier').value = ''; loadChannels();
+  } catch(e){ toast('❌ ' + e.message, 4000); }
+}
+async function deleteChannel(id){
+  if(!confirm(t('confirm.delete_channel'))) return;
+  try { await api(`/api/admin/channels-del/${id}`, {method:'POST'}); toast(t('toast.deleted')); loadChannels(); }
+  catch(e){ toast('❌ ' + e.message); }
+}
+
+async function addManualProfit(){
+  const sel = $('mpUserSelect');
+  const manualId = $('mpUserId').value.trim();
+  let internalUserId = sel.value;
+  if(!internalUserId && manualId){
+    const tgId = parseInt(manualId);
+    const opt = Array.from(sel.options).find(o => o.dataset.tg === String(tgId));
+    if(opt) internalUserId = opt.value;
+    else { toast(t('toast.load_fail')); return; }
+  }
+  if(!internalUserId){ toast(t('msg.need_fields')); return; }
+  const amount = parseFloat($('mpAmount').value);
+  if(!amount || amount <= 0){ toast(t('toast.amount_invalid')); return; }
+  const note = $('mpNote').value.trim();
+  const selOption = sel.options[sel.selectedIndex];
+  const userName = selOption ? selOption.text.split('—')[0].trim() : 'User';
+  if(!confirm(t('alert.reinvest_prompt', {amount, name: userName}))) return;
+  try {
+    await api('/api/admin/manual-profit', {method:'POST', body: JSON.stringify({user_id: parseInt(internalUserId), amount, note})});
+    toast(t('toast.save_ok'), 4000);
+    $('mpAmount').value = ''; $('mpNote').value = ''; $('mpUserId').value = '';
+    loadAdmin();
+  } catch(e){ toast('❌ ' + e.message, 4000); }
+}
+
+async function deductBalance(){
+  const sel = $('dbUserSelect');
+  const manualId = $('dbUserId').value.trim();
+  let internalUserId = sel.value;
+  let userBalance = 0;
+  if(!internalUserId && manualId){
+    const tgId = parseInt(manualId);
+    const opt = Array.from(sel.options).find(o => o.dataset.tg === String(tgId));
+    if(opt){ internalUserId = opt.value; userBalance = parseFloat(opt.dataset.balance) || 0; }
+    else { toast(t('toast.load_fail')); return; }
+  } else if(internalUserId){
+    userBalance = parseFloat(sel.options[sel.selectedIndex].dataset.balance) || 0;
+  }
+  if(!internalUserId){ toast(t('msg.need_fields')); return; }
+  const amount = parseFloat($('dbAmount').value);
+  if(!amount || amount <= 0){ toast(t('toast.amount_invalid')); return; }
+  if(amount > userBalance){ toast('❌ ' + fmtMoney(userBalance), 4000); return; }
+  const note = $('dbNote').value.trim();
+  const userName = sel.options[sel.selectedIndex].text.split('—')[0].trim();
+  if(!confirm(t('alert.deduct_prompt', {amount, name: userName}))) return;
+  try {
+    await api('/api/admin/deduct-balance', {method:'POST', body: JSON.stringify({user_id: parseInt(internalUserId), amount, note})});
+    toast(t('toast.save_ok'), 4000);
+    $('dbAmount').value = ''; $('dbNote').value = ''; $('dbUserId').value = '';
+    loadAdmin();
+  } catch(e){ toast('❌ ' + e.message, 4000); }
+}
+
+async function exportHTML(){
+  try { toast('⏳...'); await api('/api/admin/export-html', {method:'POST'}); toast(t('toast.export_ok'), 4000); }
+  catch(e){ toast('❌ ' + e.message, 4000); }
+}
+async function exportCSV(){ try { await api('/api/admin/export-telegram', {method:'POST'}); toast(t('toast.export_ok'), 4000); } catch(e){ toast('❌ ' + e.message, 4000); } }
+async function sendBroadcast(){
+  const msg = $('broadcastMsg').value.trim();
+  if(!msg){ toast(t('msg.need_fields')); return; }
+  if(!confirm(t('confirm.broadcast'))) return;
+  try { await api('/api/admin/broadcast', {method:'POST', body: JSON.stringify({message: msg})}); toast(t('msg.broadcast_started')); $('broadcastMsg').value = ''; }
+  catch(e){ toast('❌ ' + e.message); }
+}
+async function sendDailyReportNow(){ try { await api('/api/admin/send-daily-report', {method:'POST'}); toast(t('toast.save_ok')); } catch(e){ toast('❌ ' + e.message); } }
+async function runProfits(){
+  if(!confirm(t('confirm.run_profits'))) return;
+  try {
+    const r = await api('/api/admin/run-profits', {method:'POST'});
+    let msg = `✅ ${r.processed} (${fmtMoney(r.total)} USDT)`;
+    if(r.matured > 0) msg += ` | 🎉 ${r.matured}`;
+    toast(msg, 4000);
+    loadInvestments(); loadAdmin(); loadMyProfits();
+  } catch(e){ toast('❌'); }
+}
+
+document.getElementById('levelModal').addEventListener('click', function(e){ if(e.target === this) closeLevelModal(); });
+document.getElementById('walletModal').addEventListener('click', function(e){ if(e.target === this) closeWalletModal(); });
+
+init();
+</script>
+</body>
+</html>
