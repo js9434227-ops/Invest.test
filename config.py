@@ -1,10 +1,9 @@
 import os
 from pathlib import Path
 
-BOT_TOKEN    = "8903648951:AAF6msIivcuL6LaxIqNY5CX2Uz6ZUQET7L0"          # ← ضع توكن البوت هنا
-ADMIN_IDS    = [
-    8778920687,            # ← ضع رقم Telegram ID الخاص بك
-]
+BOT_TOKEN = os.getenv("BOT_TOKEN", "")
+ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "8778920687").split(",")]
+
 BOT_USERNAME = "investtt87bot"
 WEBAPP_URL = "https://investbot.serveousercontent.com"
 
