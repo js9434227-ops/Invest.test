@@ -5,13 +5,13 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "8778920687").split(",")]
 
 BOT_USERNAME = "investtt87bot"
-WEBAPP_URL = "https://investbot.serveousercontent.com"
+WEBAPP_URL = "node18.botkeep.cloud"
 
 DEPOSIT_WALLET = "0x8046904effa6c76c37df2bf92a0637386539ab5b"
 
 DB_PATH = Path(__file__).parent / "data.db"
 HOST = "0.0.0.0"
-PORT = int(os.getenv("PORT", "8080"))
+PORT = int(os.getenv("PORT", "62183"))
 SYRIA_TZ_OFFSET_HOURS = 3
 
 START_MESSAGE = (
