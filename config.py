@@ -5,7 +5,8 @@ BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_IDS = [int(x) for x in os.getenv("ADMIN_IDS", "8778920687").split(",")]
 
 BOT_USERNAME = "investtt87bot"
-WEBAPP_URL = "node18.botkeep.cloud"
+WEBAPP_URL = "https://node18.botkeep.cloud
+"
 
 DEPOSIT_WALLET = "0x8046904effa6c76c37df2bf92a0637386539ab5b"
 
